@@ -224,6 +224,14 @@
   .print-row-fields label{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.02em;margin-bottom:3px;}
   .print-row-fields input{width:100%;padding:8px 9px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;}
   .print-row-actions{display:flex;gap:6px;margin-top:10px;justify-content:flex-end;}
+  .print-header-grid .pf-field{min-width:0;}
+  .print-header-grid input, .print-header-grid select, .print-header-grid textarea{width:100%;min-width:0;box-sizing:border-box;}
+  .print-row-fields select{width:100%;padding:8px 9px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;background:white;}
+  .print-rates-box{margin-top:16px;padding:12px 14px;border:1.5px dashed var(--amber);border-radius:8px;background:#FFF9EC;}
+  .print-rates-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#8A5A12;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+  .print-rates-title span{font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink-soft);}
+  .print-rates-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;font-weight:600;}
+  .print-rates-row input{width:110px;padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;}
 
   /* ---------- Print tab: live preview / coded designs ---------- */
   .print-preview-card{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:6px;padding:14px;overflow:auto;}
@@ -270,6 +278,9 @@
   .ps-total-divider{border-top:2px solid var(--teal-700);margin:5px 0;}
   .ps-total-main .v, .ps-total-main .l{font-size:17px;color:var(--teal-700);}
   .ps-total-remaining .v{color:var(--ps-gold);}
+  .ps-total-alt{padding:2px 0;}
+  .ps-total-alt .v{font-weight:600;font-size:12px;color:var(--teal-700);}
+  .ps-total-alt .l{font-weight:600;font-size:11px;color:#6b6b66;}
 
   .ps-footer{text-align:center;margin-top:18px;}
   .ps-footer-main{font-family:'Playfair Display',serif;font-weight:700;font-size:13px;letter-spacing:0.05em;color:var(--ps-gold);}
@@ -594,6 +605,13 @@
             <div style="font-size:11px;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin-bottom:8px;">Header details</div>
             <div id="printHeaderFields" class="print-header-grid"></div>
 
+            <div id="printRatesBox" class="print-rates-box" style="display:none;">
+              <div class="print-rates-title"><div>Rate to EGP <span>— only you see this, never printed</span></div><button type="button" class="btn btn-ghost btn-sm" id="resetRatesBtn" style="padding:3px 8px;font-size:11px;">Reset to 55 / 60</button></div>
+              <div class="print-rates-row"><span style="width:62px;">1 USD =</span><input id="printRateUSD" type="number" step="any" min="0" value="55"><span>EGP</span></div>
+              <div class="print-rates-row"><span style="width:62px;">1 EUR =</span><input id="printRateEUR" type="number" step="any" min="0" value="60"><span>EGP</span></div>
+            </div>
+            <div class="msg err" id="printRatesWarn"></div>
+
             <div style="font-size:11px;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin:18px 0 8px;" id="printRowsHeading">Line items — add, remove, rearrange</div>
             <div id="printRowsList"></div>
             <button class="btn btn-ghost btn-sm" id="addPrintRowBtn" style="margin-top:10px;">+ Add row</button>
@@ -656,6 +674,7 @@
                     <div class="ps-total-row"><span class="v" id="ps_inv_discount">EGP 0.00</span><span class="l">Discount</span></div>
                     <div class="ps-total-divider"></div>
                     <div class="ps-total-row ps-total-main"><span class="v" id="ps_inv_total">EGP 0.00</span><span class="l">Total</span></div>
+                    <div id="ps_inv_total_alt"></div>
                     <div class="ps-total-row"><span class="v" id="ps_inv_paid">EGP 0.00</span><span class="l">Paid</span></div>
                     <div class="ps-total-row ps-total-remaining"><span class="v" id="ps_inv_remaining">EGP 0.00</span><span class="l">Remaining</span></div>
                   </div>
@@ -663,7 +682,7 @@
 
                 <div class="ps-footer">
                   <div class="ps-footer-main">THANK YOU FOR CHOOSING RAVIDA</div>
-                  <div class="ps-footer-sub">Exceptional care - Personally delivered </div>
+                  <div class="ps-footer-sub">Exceptional care - Personally delivered</div>
                 </div>
               </div>
 
@@ -1075,11 +1094,11 @@ function switchTab(id){
   if(id === 'templates') loadTemplatesTab();
   if(id === 'counts'){ countsMonth = todayStr().slice(0, 7); loadShiftCounts(); }
   if(id === 'checklist'){ renderClinicSubtabs(); loadChecklistTab(); }
-  if(id === 'print'){ loadPrintTypes(); }
+  if(id === 'print'){ loadPrintTypes(); loadPrintRates(); }
 }
 
 function cleanupListeners(){
-  [unsubDoctors, unsubAppts, unsubTemplates, unsubStaff, unsubMySchedule, unsubRangeShifts, unsubRangeAppts, unsubCounts, unsubItems, unsubChecklistDay, unsubFeed, unsubUrgent, unsubPrintTypes].forEach(u => { if(u) u(); });
+  [unsubDoctors, unsubAppts, unsubTemplates, unsubStaff, unsubMySchedule, unsubRangeShifts, unsubRangeAppts, unsubCounts, unsubItems, unsubChecklistDay, unsubFeed, unsubUrgent, unsubPrintTypes, unsubPrintRates].forEach(u => { if(u) u(); });
 }
 
 /* ---------------- URGENT MISSING BUBBLES ---------------- */
@@ -2129,7 +2148,7 @@ const PRINT_HEADER_FIELDS = {
     {key:'patient', label:'Patient', type:'text'},
     {key:'patientId', label:'Patient ID', type:'text'},
     {key:'invoiceNo', label:'Invoice No', type:'invoiceNo'},
-    {key:'currency', label:'Currency', type:'select', options:['EGP','USD','EUR']},
+    {key:'currency', label:'Main currency (total, discount, paid)', type:'select', options:['EGP','USD','EUR']},
     {key:'discount', label:'Discount', type:'number'},
     {key:'paid', label:'Paid', type:'number'}
   ],
@@ -2149,7 +2168,8 @@ const PRINT_ROW_SCHEMAS = {
     fields: [
       {key:'description', label:'Description', type:'text'},
       {key:'qty', label:'Qty', type:'number'},
-      {key:'rate', label:'Rate', type:'number'}
+      {key:'rate', label:'Rate', type:'number'},
+      {key:'currency', label:'Show to client in', type:'select', options:['EGP','USD','EUR']}
     ],
     addLabel: '+ Add service',
     heading: 'Services — add, remove, rearrange'
@@ -2170,6 +2190,44 @@ let currentPrintType = null;
 let unsubPrintTypes = null;
 let printHeader = {};
 let printRows = [];
+const DEFAULT_RATES = { USD: 55, EUR: 60 };
+let printRates = { USD: DEFAULT_RATES.USD, EUR: DEFAULT_RATES.EUR };
+let unsubPrintRates = null;
+
+/** Exchange rates (to EGP). Standard values are 1 USD = 55 and 1 EUR = 60;
+    an admin can change them and the change is shared via Firestore
+    (printSettings/rates). Only admins ever see these on screen. */
+function loadPrintRates(){
+  if(unsubPrintRates) unsubPrintRates();
+  unsubPrintRates = db.collection('printSettings').doc('rates').onSnapshot(snap => {
+    const d = snap.exists ? snap.data() : {};
+    printRates = {
+      USD: Number(d.USD) > 0 ? Number(d.USD) : DEFAULT_RATES.USD,
+      EUR: Number(d.EUR) > 0 ? Number(d.EUR) : DEFAULT_RATES.EUR
+    };
+    ['USD','EUR'].forEach(cur => {
+      const inp = document.getElementById('printRate' + cur);
+      if(inp && document.activeElement !== inp) inp.value = printRates[cur];
+    });
+    renderPreview();
+  }, err => console.error('Could not load saved exchange rates (using 55 / 60):', err));
+}
+function rateToEgp(cur){
+  if(cur === 'EGP') return 1;
+  const r = Number(printRates[cur]);
+  return r > 0 ? r : 0;
+}
+function convertAmount(amount, from, to){
+  if(from === to) return amount;
+  const f = rateToEgp(from), t = rateToEgp(to);
+  if(!f || !t) return null;
+  return amount * f / t;
+}
+function saveRate(cur, value){
+  const v = Number(value);
+  db.collection('printSettings').doc('rates').set({ [cur]: v > 0 ? v : DEFAULT_RATES[cur] }, { merge: true })
+    .catch(err => alert('The rate works for this session, but couldn\'t be saved for next time: ' + err.message + '\n\nPublish the updated Firestore rules (printSettings) to save it.'));
+}
 
 function currentSchemaKey(){
   const type = printTypes.find(t => t.id === currentPrintType);
@@ -2303,6 +2361,7 @@ function renderPrintRowsUI(){
   const schema = PRINT_ROW_SCHEMAS[schemaKey] || PRINT_ROW_SCHEMAS.invoice;
   document.getElementById('addPrintRowBtn').textContent = schema.addLabel;
   document.getElementById('printRowsHeading').textContent = schema.heading;
+  document.getElementById('printRatesBox').style.display = (schemaKey !== 'prescription' && currentProfile.permissions.admin) ? 'block' : 'none';
 
   const list = document.getElementById('printRowsList');
   if(printRows.length === 0){
@@ -2311,12 +2370,16 @@ function renderPrintRowsUI(){
     list.innerHTML = printRows.map((row, idx) => `
       <div class="print-row-card" data-idx="${idx}">
         <div class="print-row-fields">
-          ${schema.fields.map(f => `
-            <div>
+          ${schema.fields.map(f => {
+            if(f.type === 'select'){
+              const cur = row[f.key] || printHeader.currency || 'EGP';
+              return `<div><label>${escapeHtml(f.label)}</label><select data-field="${f.key}">${f.options.map(o => `<option value="${o}" ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+            }
+            return `<div>
               <label>${escapeHtml(f.label)}</label>
               <input data-field="${f.key}" type="${f.type === 'number' ? 'number' : 'text'}" value="${escapeHtml(row[f.key] || '')}">
-            </div>
-          `).join('')}
+            </div>`;
+          }).join('')}
         </div>
         <div class="print-row-actions">
           <button class="btn btn-ghost btn-sm" data-action="up" title="Move up">↑</button>
@@ -2328,7 +2391,7 @@ function renderPrintRowsUI(){
 
     list.querySelectorAll('.print-row-card').forEach(rowEl => {
       const idx = Number(rowEl.dataset.idx);
-      rowEl.querySelectorAll('input').forEach(inp => {
+      rowEl.querySelectorAll('input, select').forEach(inp => {
         const handler = () => { printRows[idx][inp.dataset.field] = inp.value; renderPreview(); };
         inp.addEventListener('input', handler);
         inp.addEventListener('change', handler);
@@ -2346,8 +2409,22 @@ function renderPrintRowsUI(){
 }
 
 document.getElementById('addPrintRowBtn').onclick = () => {
-  printRows.push({});
+  printRows.push(currentSchemaKey() === 'prescription' ? {} : { currency: printHeader.currency || 'EGP' });
   renderPrintRowsUI();
+};
+
+['USD','EUR'].forEach(cur => {
+  const inp = document.getElementById('printRate' + cur);
+  inp.addEventListener('input', () => { printRates[cur] = Number(inp.value) > 0 ? Number(inp.value) : 0; renderPreview(); });
+  inp.addEventListener('change', () => saveRate(cur, inp.value));
+});
+document.getElementById('resetRatesBtn').onclick = () => {
+  ['USD','EUR'].forEach(cur => {
+    printRates[cur] = DEFAULT_RATES[cur];
+    document.getElementById('printRate' + cur).value = DEFAULT_RATES[cur];
+    saveRate(cur, DEFAULT_RATES[cur]);
+  });
+  renderPreview();
 };
 
 function fmtDateInvoice(dateStr){
@@ -2385,14 +2462,16 @@ function renderInvoicePreview(){
   setPsText('ps_inv_patientid', h.patientId, '—');
   setPsText('ps_inv_invno', h.invoiceNo, '—');
 
-  const currency = h.currency || 'EGP';
+  const main = h.currency || 'EGP';
+  let missingRate = false;
   const rowsHtml = printRows.length ? printRows.map((row, i) => {
+    const cur = row.currency || main;
     const qty = Number(row.qty) || 0;
     const rate = Number(row.rate) || 0;
     const amount = qty * rate;
     return `<div class="ps-svc-row">
-      <span class="col-amount">${moneyFmt(amount, currency)}</span>
-      <span class="col-rate">${moneyFmt(rate, currency)}</span>
+      <span class="col-amount">${moneyFmt(amount, cur)}</span>
+      <span class="col-rate">${moneyFmt(rate, cur)}</span>
       <span class="col-qty">${row.qty || ''}</span>
       <span class="col-desc">${escapeHtml(row.description || '')}</span>
       <span class="col-num">${i + 1}</span>
@@ -2400,17 +2479,39 @@ function renderInvoicePreview(){
   }).join('') : `<div class="ps-svc-row" style="color:#b8b8b3;"><span class="col-amount"></span><span class="col-rate"></span><span class="col-qty"></span><span class="col-desc">No services added yet</span><span class="col-num"></span></div>`;
   document.getElementById('ps_inv_rows').innerHTML = rowsHtml;
 
-  const gross = printRows.reduce((sum, row) => sum + (Number(row.qty) || 0) * (Number(row.rate) || 0), 0);
+  const gross = printRows.reduce((sum, row) => {
+    const cur = row.currency || main;
+    const amt = (Number(row.qty) || 0) * (Number(row.rate) || 0);
+    const conv = convertAmount(amt, cur, main);
+    if(conv === null){ if(amt) missingRate = true; return sum; }
+    return sum + conv;
+  }, 0);
   const discount = Number(h.discount) || 0;
   const total = gross - discount;
   const paid = Number(h.paid) || 0;
   const remaining = total - paid;
 
-  setPsText('ps_inv_gross', moneyFmt(gross, currency));
-  setPsText('ps_inv_discount', discount ? (moneyFmt(discount, currency) + '-') : moneyFmt(0, currency));
-  setPsText('ps_inv_total', moneyFmt(total, currency));
-  setPsText('ps_inv_paid', moneyFmt(paid, currency));
-  setPsText('ps_inv_remaining', moneyFmt(remaining, currency));
+  setPsText('ps_inv_gross', moneyFmt(gross, main));
+  setPsText('ps_inv_discount', discount ? (moneyFmt(discount, main) + '-') : moneyFmt(0, main));
+  setPsText('ps_inv_total', moneyFmt(total, main));
+  setPsText('ps_inv_paid', moneyFmt(paid, main));
+  setPsText('ps_inv_remaining', moneyFmt(remaining, main));
+
+  // Total in every other currency — the rates themselves are never printed
+  document.getElementById('ps_inv_total_alt').innerHTML = ['EGP','USD','EUR'].filter(c => c !== main).map(c => {
+    const v = convertAmount(total, main, c);
+    if(v === null) missingRate = true;
+    return `<div class="ps-total-row ps-total-alt"><span class="v">${v === null ? '—' : moneyFmt(v, c)}</span><span class="l">Total in ${c}</span></div>`;
+  }).join('');
+
+  const warn = document.getElementById('printRatesWarn');
+  if(warn){
+    warn.textContent = missingRate
+      ? (currentProfile && currentProfile.permissions.admin
+          ? 'A rate is empty — enter it above (or press Reset) so every currency can be converted.'
+          : 'Exchange rates are missing — ask an admin to set them.')
+      : '';
+  }
 }
 
 function renderPrescriptionPreview(){
