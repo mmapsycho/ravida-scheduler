@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RaVida Schedule/Checkins</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --teal-900:#0D3B41;
@@ -312,12 +312,85 @@
   .ps-sig-line{flex:1;border-top:1px solid #999;text-align:center;font-size:9.5px;letter-spacing:0.07em;font-weight:700;color:#555;padding-top:6px;}
   .ps-rx-footer{margin-top:22px;text-align:center;font-size:9px;color:#999;border-top:1px solid #eee;padding-top:8px;}
 
+
+  /* ---------- Medical Prescription (full form) design ---------- */
+  .pf-heading{grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--teal-700);border-bottom:1px solid var(--line);padding:10px 0 3px;margin-top:4px;}
+  .print-header-grid .pf-checks{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;}
+  .print-header-grid .pf-checks label{display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0;}
+  .print-header-grid .pf-checks input{width:auto;padding:0;}
+  #mrxScaleWrap{width:100%;overflow:hidden;}
+  .mrx{--g:#b5973b;--dk:#2a2722;--cream:#faf6eb;--cb:#ece5d1;--ln:#b8aa7c;--mut:#6f6a5e;width:720px;background:#fff;color:#2a2722;font-family:'Inter',sans-serif;font-size:11.5px;transform-origin:top left;box-sizing:border-box;}
+  .mrx *{box-sizing:border-box;}
+  .mrx-topbar{height:6px;background:var(--g);}
+  .mrx-inner{padding:15px 24px 16px;}
+  .mrx-head{display:flex;align-items:center;gap:16px;}
+  .mrx-logo{height:76px;width:auto;display:block;}
+  .mrx-vdiv{width:1px;align-self:stretch;background:#d5cdbf;}
+  .mrx-title{font-family:'Cormorant Garamond','Playfair Display',serif;font-weight:700;font-size:34px;line-height:1;color:#1f1d1a;}
+  .mrx-clinic{color:var(--g);font-weight:700;font-size:13.5px;margin-top:6px;}
+  .mrx-addr{color:var(--mut);font-size:11px;margin-top:3px;}
+  .mrx-rxbox{margin-left:auto;border:1px solid var(--cb);border-radius:9px;padding:8px 13px;width:190px;flex-shrink:0;}
+  .mrx-rxbox .mrx-f{margin:4px 0;}
+  .mrx-f{display:flex;align-items:flex-end;gap:6px;min-width:0;}
+  .mrx-l{color:var(--mut);white-space:nowrap;}
+  .mrx-v{flex:1;min-width:0;border-bottom:1px solid var(--ln);min-height:16px;padding:0 3px 1px;color:#1f1d1a;font-weight:500;word-break:break-word;}
+  .mrx-v.mrx-u{display:flex;justify-content:space-between;gap:4px;}
+  .mrx-v.mrx-u i{font-style:normal;color:var(--mut);font-weight:400;}
+  .mrx-v b{font-weight:500;}
+  .mrx-strip{background:var(--cream);border:1px solid var(--cb);border-radius:8px;padding:8px 12px;display:flex;gap:14px;margin:11px 0 0;}
+  .mrx-strip .mrx-f{flex:1;}
+  .mrx-band{background:var(--dk);color:#fff;font-weight:700;font-size:12px;padding:6px 10px;border-radius:4px;margin:11px 0 8px;}
+  .mrx-band::before{content:'►';color:var(--g);font-size:9px;margin-right:6px;}
+  .mrx-row{display:flex;gap:14px;margin:6px 0;align-items:flex-end;}
+  .mrx-row > .mrx-f{flex:1;}
+  .mrx-row > .mrx-f.w2{flex:2.2;}
+  .mrx-row > .mrx-f.w15{flex:1.4;}
+  .mrx-cbwrap{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+  .mrx-cb{display:inline-block;width:10px;height:10px;border:1px solid #2a2722;position:relative;flex-shrink:0;}
+  .mrx-cb.on{background:#2a2722;box-shadow:inset 0 0 0 2px #fff;}
+  .mrx-allergy .mrx-l{color:#9b3d2e;font-weight:700;}
+  .mrx-allergy .mrx-v{border-bottom-color:#8a4132;}
+  .mrx-medhead{display:flex;align-items:center;gap:10px;margin-top:12px;padding-bottom:5px;border-bottom:1.5px solid #d5cdbf;}
+  .mrx-rxicon{height:28px;width:auto;display:block;}
+  .mrx-medhead span{font-weight:700;font-size:15px;color:#1f1d1a;}
+  .mrx-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px;}
+  .mrx-table th{background:var(--cream);color:#4a443a;font-size:9.5px;font-weight:700;text-align:left;padding:5px 6px;border-bottom:1px solid var(--cb);line-height:1.2;}
+  .mrx-table td{border-bottom:1px solid var(--cb);padding:4px 6px;height:25px;font-size:11px;color:#1f1d1a;word-break:break-word;vertical-align:middle;}
+  .mrx-table .c-n{width:22px;text-align:center;color:var(--g);font-weight:700;}
+  .mrx-two{display:flex;gap:26px;margin-top:12px;align-items:flex-start;}
+  .mrx-two > div{flex:1;min-width:0;}
+  .mrx-sub{font-weight:700;font-size:12px;margin-bottom:6px;}
+  .mrx-sub::before{content:'►';color:var(--g);font-size:9px;margin-right:5px;}
+  .mrx-lines{min-height:78px;line-height:26px;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#cfc6ad 25px,#cfc6ad 26px);font-weight:500;padding:0 2px;}
+  .mrx-inv{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 8px;}
+  .mrx-inv .mrx-cbwrap{white-space:normal;align-items:flex-start;line-height:1.2;}
+  .mrx-inv .mrx-cb{margin-top:1px;}
+  .mrx-inv .other{grid-column:span 2;display:flex;align-items:flex-end;gap:5px;}
+  .mrx-sign{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:20px;}
+  .mrx-sign-col{width:300px;}
+  .mrx-sign-space{height:54px;}
+  .mrx-sign-line{border-top:1px solid #8c8470;padding-top:5px;font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6f6a5e;}
+  .mrx-sign-name{font-size:11px;color:#1f1d1a;margin-top:2px;min-height:14px;}
+  .mrx-stamp{width:150px;height:84px;border:1.5px dashed #c9bd98;border-radius:8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;}
+  .mrx-stamp span{font-size:9.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#b8aa7c;}
+  .ps-doc, .ps-doc *, .mrx, .mrx *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+
   @media print{
     body *{visibility:hidden !important;}
     #printPreviewCard, #printPreviewCard *{visibility:visible !important;}
     #printPreviewCard{position:absolute;left:0;top:0;width:100%;box-shadow:none !important;border:none !important;padding:0 !important;overflow:visible !important;}
     .ps-doc{max-width:none;padding:0 !important;}
-    @page{margin:12mm;}
+    html, body, main, #app, .tabpanel, .print-layout, .print-previewcol{background:#fff !important;}
+    #loginScreen, #app > header, #app > nav, #urgentBar, .modal-backdrop{display:none !important;}
+    main{padding:0 !important;max-width:none !important;}
+    .tabpanel:not(#tab-print){display:none !important;}
+    #tab-print > .panel{border:none !important;box-shadow:none !important;padding:0 !important;margin:0 !important;}
+    #tab-print .panel-head, #tab-print .day-row, #printDesignMsg, .print-formcol{display:none !important;}
+    .print-layout{display:block !important;margin:0 !important;}
+    .print-previewcol{min-width:0 !important;}
+    #mrxScaleWrap{height:auto !important;overflow:visible !important;}
+    #medrxSheet{transform:none !important;width:100% !important;}
+    @page{margin:10mm;}
   }
   .tag-inactive{background:#F1E4E1;color:#A65038;}
   .perm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px;}
@@ -732,6 +805,67 @@
                 </div>
 
                 <div class="ps-rx-footer">Taksim, Tourist Center &amp; Tiba Gold, First Division, Hurghada, Egypt · Tel: +20-1214979692 · info@ravida.io · ravida.io</div>
+              </div>
+
+              <!-- MEDICAL PRESCRIPTION (FULL FORM) DESIGN -->
+              <div id="mrxScaleWrap" style="display:none;">
+              <div id="medrxSheet" class="mrx">
+                <div class="mrx-topbar"></div>
+                <div class="mrx-inner">
+                  <div class="mrx-head">
+                    <img class="mrx-logo" src="data:image/jpeg;base64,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" alt="RaVida">
+                    <div class="mrx-vdiv"></div>
+                    <div>
+                      <div class="mrx-title">Medical Prescription</div>
+                      <div class="mrx-clinic">RaVida Medical &amp; Holistic Clinic</div>
+                      <div class="mrx-addr">Inside Tiba Golden Resort · Arabia, Hurghada, Egypt</div>
+                    </div>
+                    <div class="mrx-rxbox">
+                      <div class="mrx-f "><span class="mrx-l">Rx No.</span><span class="mrx-v" data-mrx="rxNo"></span></div>
+                      <div class="mrx-f "><span class="mrx-l">Date</span><span class="mrx-v" data-mrx="dateFmt"></span></div>
+                      <div class="mrx-f "><span class="mrx-l">Time</span><span class="mrx-v" data-mrx="timeFmt"></span></div>
+                    </div>
+                  </div>
+                  <div class="mrx-strip"><div class="mrx-f "><span class="mrx-l">Prescribing doctor</span><span class="mrx-v" data-mrx="doctor"></span></div><div class="mrx-f "><span class="mrx-l">Specialty</span><span class="mrx-v" data-mrx="specialty"></span></div><div class="mrx-f "><span class="mrx-l">Licence No.</span><span class="mrx-v" data-mrx="licence"></span></div></div>
+
+                  <div class="mrx-band">Patient information</div>
+                  <div class="mrx-row"><div class="mrx-f w2"><span class="mrx-l">Full name</span><span class="mrx-v" data-mrx="fullName"></span></div><div class="mrx-f "><span class="mrx-l">File No.</span><span class="mrx-v" data-mrx="fileNo"></span></div></div>
+                  <div class="mrx-row"><div class="mrx-f w15"><span class="mrx-l">Date of birth / Age</span><span class="mrx-v" data-mrx="dobAge"></span></div><div class="mrx-f" style="flex:0 0 auto;"><span class="mrx-l">Sex</span><span class="mrx-cbwrap"><span class="mrx-cb" data-cb="sex=M"></span>M</span><span class="mrx-cbwrap"><span class="mrx-cb" data-cb="sex=F"></span>F</span></div><div class="mrx-f "><span class="mrx-l">Weight</span><span class="mrx-v mrx-u"><b data-mrx="weight"></b><i>kg</i></span></div><div class="mrx-f "><span class="mrx-l">Height</span><span class="mrx-v mrx-u"><b data-mrx="height"></b><i>cm</i></span></div></div>
+                  <div class="mrx-row"><div class="mrx-f "><span class="mrx-l">Nationality</span><span class="mrx-v" data-mrx="nationality"></span></div><div class="mrx-f "><span class="mrx-l">Passport / ID No.</span><span class="mrx-v" data-mrx="passportId"></span></div><div class="mrx-f "><span class="mrx-l">Phone</span><span class="mrx-v" data-mrx="phone"></span></div></div>
+                  <div class="mrx-row"><div class="mrx-f "><span class="mrx-l">Hotel / Room</span><span class="mrx-v" data-mrx="hotelRoom"></span></div><div class="mrx-f "><span class="mrx-l">Insurance company</span><span class="mrx-v" data-mrx="insurance"></span></div><div class="mrx-f "><span class="mrx-l">Policy / Claim No.</span><span class="mrx-v" data-mrx="policyClaim"></span></div></div>
+
+                  <div class="mrx-band">Clinical information</div>
+                  <div class="mrx-row mrx-allergy"><div class="mrx-f" style="flex:1;"><span class="mrx-l">Allergies</span><span class="mrx-cbwrap"><span class="mrx-cb" data-cb="allergies=None known"></span>None known</span><span class="mrx-cbwrap"><span class="mrx-cb" data-cb="allergies=Yes"></span>Yes:</span><span class="mrx-v" data-mrx="allergiesText"></span></div></div>
+                  <div class="mrx-row">
+                    <div class="mrx-f" style="flex:1.3;"><span class="mrx-l">BP</span><span class="mrx-v mrx-u"><b data-mrx="bpSys"></b><i>/</i></span><span class="mrx-v mrx-u"><b data-mrx="bpDia"></b><i>mmHg</i></span></div>
+                    <div class="mrx-f "><span class="mrx-l">Pulse</span><span class="mrx-v mrx-u"><b data-mrx="pulse"></b><i>bpm</i></span></div><div class="mrx-f "><span class="mrx-l">Temp.</span><span class="mrx-v mrx-u"><b data-mrx="temp"></b><i>°C</i></span></div><div class="mrx-f "><span class="mrx-l">SpO₂</span><span class="mrx-v mrx-u"><b data-mrx="spo2"></b><i>%</i></span></div>
+                  </div>
+                  <div class="mrx-row"><div class="mrx-f "><span class="mrx-l">Chronic conditions</span><span class="mrx-v" data-mrx="chronic"></span></div><div class="mrx-f "><span class="mrx-l">Current medications</span><span class="mrx-v" data-mrx="currentMeds"></span></div></div>
+                  <div class="mrx-row"><div class="mrx-f" style="flex:1;gap:10px;"><span class="mrx-l">Pregnancy / breastfeeding</span><span class="mrx-cbwrap"><span class="mrx-cb" data-cb="pregnancy=Not applicable"></span>Not applicable</span><span class="mrx-cbwrap"><span class="mrx-cb" data-cb="pregnancy=No"></span>No</span><span class="mrx-cbwrap"><span class="mrx-cb" data-cb="pregnancy=Pregnant"></span>Pregnant</span><span class="mrx-cbwrap"><span class="mrx-cb" data-cb="pregnancy=Breastfeeding"></span>Breastfeeding</span></div></div>
+                  <div class="mrx-row"><div class="mrx-f w2"><span class="mrx-l">Diagnosis</span><span class="mrx-v" data-mrx="diagnosis"></span></div><div class="mrx-f "><span class="mrx-l">ICD-10</span><span class="mrx-v" data-mrx="icd10"></span></div></div>
+
+                  <div class="mrx-medhead"><img class="mrx-rxicon" src="data:image/jpeg;base64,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" alt="Rx"><span>Medicines prescribed</span></div>
+                  <table class="mrx-table">
+                    <thead><tr><th class="c-n">#</th><th style="width:27%;">Medicine (generic / brand)</th><th style="width:15%;">Strength / form</th><th style="width:10%;">Dose</th><th style="width:9%;">Route</th><th style="width:14%;">Frequency</th><th style="width:11%;">Duration</th><th style="width:7%;">Qty</th></tr></thead>
+                    <tbody id="mrx_rows"></tbody>
+                  </table>
+
+                  <div class="mrx-two">
+                    <div><div class="mrx-sub">Instructions &amp; advice</div><div class="mrx-lines" data-mrx="instructions"></div></div>
+                    <div><div class="mrx-sub">Investigations requested</div>
+                      <div class="mrx-inv"><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="CBC"></span>CBC</span><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="CRP / ESR"></span>CRP / ESR</span><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="Glucose / HbA1c"></span>Glucose / HbA1c</span><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="Kidney function"></span>Kidney function</span><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="Liver function"></span>Liver function</span><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="Urine analysis"></span>Urine analysis</span><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="ECG"></span>ECG</span><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="X-ray"></span>X-ray</span><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="Ultrasound"></span>Ultrasound</span><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="MRI / CT (referral)"></span>MRI / CT (referral)</span><div class="other"><span class="mrx-cbwrap"><span class="mrx-cb" data-inv="Other"></span>Other</span><span class="mrx-v" data-mrx="invOther" style="flex:1;"></span></div></div>
+                    </div>
+                  </div>
+                  <div class="mrx-sign">
+                    <div class="mrx-sign-col">
+                      <div class="mrx-sign-space"></div>
+                      <div class="mrx-sign-line">Doctor's signature</div>
+                      <div class="mrx-sign-name" data-mrx="doctor"></div>
+                    </div>
+                    <div class="mrx-stamp"><span>Official stamp</span></div>
+                  </div>
+                </div>
+              </div>
               </div>
 
             </div>
@@ -2185,6 +2319,60 @@ const PRINT_ROW_SCHEMAS = {
   }
 };
 
+const MRX_INVESTIGATIONS = ['CBC','CRP / ESR','Glucose / HbA1c','Kidney function','Liver function','Urine analysis','ECG','X-ray','Ultrasound','MRI / CT (referral)','Other'];
+PRINT_HEADER_FIELDS.medrx = [
+  {type:'heading', label:'Prescription'},
+  {key:'rxNo', label:'Rx No.', type:'rxNo'},
+  {key:'date', label:'Date', type:'date'},
+  {key:'time', label:'Time', type:'time'},
+  {key:'doctor', label:'Prescribing doctor', type:'text'},
+  {key:'specialty', label:'Specialty', type:'text'},
+  {key:'licence', label:'Licence No.', type:'text'},
+  {type:'heading', label:'Patient information'},
+  {key:'fullName', label:'Full name', type:'text', wide:true},
+  {key:'fileNo', label:'File No.', type:'text'},
+  {key:'dobAge', label:'Date of birth / Age', type:'text'},
+  {key:'sex', label:'Sex', type:'select', options:['M','F']},
+  {key:'weight', label:'Weight (kg)', type:'number'},
+  {key:'height', label:'Height (cm)', type:'number'},
+  {key:'nationality', label:'Nationality', type:'text'},
+  {key:'passportId', label:'Passport / ID No.', type:'text'},
+  {key:'phone', label:'Phone', type:'text'},
+  {key:'hotelRoom', label:'Hotel / Room', type:'text'},
+  {key:'insurance', label:'Insurance company', type:'text'},
+  {key:'policyClaim', label:'Policy / Claim No.', type:'text'},
+  {type:'heading', label:'Clinical information'},
+  {key:'allergies', label:'Allergies', type:'select', options:['None known','Yes']},
+  {key:'allergiesText', label:'Allergy details', type:'text'},
+  {key:'bpSys', label:'BP — systolic', type:'number'},
+  {key:'bpDia', label:'BP — diastolic', type:'number'},
+  {key:'pulse', label:'Pulse (bpm)', type:'number'},
+  {key:'temp', label:'Temp. (°C)', type:'number'},
+  {key:'spo2', label:'SpO₂ (%)', type:'number'},
+  {key:'chronic', label:'Chronic conditions', type:'text'},
+  {key:'currentMeds', label:'Current medications', type:'text'},
+  {key:'pregnancy', label:'Pregnancy / breastfeeding', type:'select', options:['Not applicable','No','Pregnant','Breastfeeding'], wide:true},
+  {key:'diagnosis', label:'Diagnosis', type:'text'},
+  {key:'icd10', label:'ICD-10', type:'text'},
+  {type:'heading', label:'Instructions & investigations'},
+  {key:'instructions', label:'Instructions & advice', type:'textarea', wide:true},
+  {key:'investigations', label:'Investigations requested', type:'checks', options: MRX_INVESTIGATIONS, wide:true},
+  {key:'invOther', label:'Other investigation — details', type:'text', wide:true}
+];
+PRINT_ROW_SCHEMAS.medrx = {
+  fields: [
+    {key:'medicine', label:'Medicine (generic / brand)', type:'text'},
+    {key:'strength', label:'Strength / form', type:'text'},
+    {key:'dose', label:'Dose', type:'text'},
+    {key:'route', label:'Route', type:'text'},
+    {key:'frequency', label:'Frequency', type:'text'},
+    {key:'duration', label:'Duration', type:'text'},
+    {key:'qty', label:'Qty', type:'text'}
+  ],
+  addLabel: '+ Add medicine',
+  heading: 'Medicines — add, remove, rearrange'
+};
+
 let printTypes = [];
 let currentPrintType = null;
 let unsubPrintTypes = null;
@@ -2242,6 +2430,9 @@ function resetPrintHeaderDefaults(schemaKey){
     printHeader.department = clinicLabel(activeClinic);
   } else if(schemaKey === 'prescription'){
     printHeader.department = clinicLabel(activeClinic);
+  } else if(schemaKey === 'medrx'){
+    printHeader.time = new Date().toTimeString().slice(0,5);
+    printHeader.investigations = {};
   }
   printRows = [];
 }
@@ -2259,6 +2450,9 @@ function loadPrintTypes(){
       return;
     }
     printTypes = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    if(!printTypes.some(t => t.schema === 'medrx')){
+      printTypes.push({ id:'medrx', label:'Prescription 2', schema:'medrx', order:98 });
+    }
     if(!currentPrintType || !printTypes.find(t => t.id === currentPrintType)){
       currentPrintType = printTypes[0] ? printTypes[0].id : null;
       resetPrintHeaderDefaults(currentSchemaKey());
@@ -2311,11 +2505,25 @@ async function nextInvoiceNumber(){
   return `INV-${ymKey}-${String(seq).padStart(4,'0')}`;
 }
 
+async function nextRxNumber(){
+  const now = new Date();
+  const ymKey = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2,'0')}`;
+  const ref = db.collection('invoiceCounters').doc('RX' + ymKey);
+  const seq = await db.runTransaction(async (tx) => {
+    const doc = await tx.get(ref);
+    const next = (doc.exists ? (doc.data().seq || 0) : 0) + 1;
+    tx.set(ref, { seq: next }, { merge: true });
+    return next;
+  });
+  return `RX-${ymKey}-${String(seq).padStart(4,'0')}`;
+}
+
 function renderPrintHeaderFields(){
   const schemaKey = currentSchemaKey();
   const fields = PRINT_HEADER_FIELDS[schemaKey];
   const el = document.getElementById('printHeaderFields');
   el.innerHTML = fields.map(f => {
+    if(f.type === 'heading') return `<div class="pf-heading">${escapeHtml(f.label)}</div>`;
     const val = printHeader[f.key] != null ? printHeader[f.key] : '';
     let inputHtml;
     if(f.type === 'select'){
@@ -2325,10 +2533,15 @@ function renderPrintHeaderFields(){
         `</select>`;
     } else if(f.type === 'textarea'){
       inputHtml = `<textarea data-key="${f.key}" rows="3">${escapeHtml(val)}</textarea>`;
+    } else if(f.type === 'checks'){
+      const sel = (printHeader[f.key] && typeof printHeader[f.key] === 'object') ? printHeader[f.key] : {};
+      inputHtml = `<div class="pf-checks">${f.options.map(o => `<label><input type="checkbox" data-checkgroup="${f.key}" data-opt="${escapeHtml(o)}" ${sel[o] ? 'checked' : ''}> ${escapeHtml(o)}</label>`).join('')}</div>`;
+    } else if(f.type === 'rxNo'){
+      inputHtml = `<div class="pf-with-btn"><input data-key="${f.key}" type="text" value="${escapeHtml(val)}" placeholder="e.g. RX-202612-0001"><button type="button" class="btn btn-ghost btn-sm" id="autoRxNoBtn">Auto #</button></div>`;
     } else if(f.type === 'invoiceNo'){
       inputHtml = `<div class="pf-with-btn"><input data-key="${f.key}" type="text" value="${escapeHtml(val)}" placeholder="e.g. INV-202609-0007"><button type="button" class="btn btn-ghost btn-sm" id="autoInvoiceNoBtn">Auto #</button></div>`;
     } else {
-      inputHtml = `<input data-key="${f.key}" type="${f.type === 'number' ? 'number' : (f.type === 'date' ? 'date' : 'text')}" value="${escapeHtml(val)}">`;
+      inputHtml = `<input data-key="${f.key}" type="${f.type === 'number' ? 'number' : (f.type === 'date' ? 'date' : (f.type === 'time' ? 'time' : 'text'))}" value="${escapeHtml(val)}">`;
     }
     return `<div class="pf-field ${f.wide ? 'pf-wide' : ''}"><label>${escapeHtml(f.label)}</label>${inputHtml}</div>`;
   }).join('');
@@ -2339,6 +2552,28 @@ function renderPrintHeaderFields(){
     inp.addEventListener('change', handler);
   });
 
+  el.querySelectorAll('[data-checkgroup]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const g = cb.dataset.checkgroup;
+      printHeader[g] = Object.assign({}, printHeader[g] || {}, { [cb.dataset.opt]: cb.checked });
+      renderPreview();
+    });
+  });
+  const autoRx = document.getElementById('autoRxNoBtn');
+  if(autoRx){
+    autoRx.onclick = async () => {
+      autoRx.disabled = true; autoRx.textContent = '…';
+      try{
+        printHeader.rxNo = await nextRxNumber();
+        renderPrintHeaderFields();
+        renderPreview();
+      }catch(err){
+        alert('Could not generate a number: ' + err.message);
+      }finally{
+        if(autoRx.isConnected){ autoRx.disabled = false; autoRx.textContent = 'Auto #'; }
+      }
+    };
+  }
   const autoBtn = document.getElementById('autoInvoiceNoBtn');
   if(autoBtn){
     autoBtn.onclick = async () => {
@@ -2361,7 +2596,7 @@ function renderPrintRowsUI(){
   const schema = PRINT_ROW_SCHEMAS[schemaKey] || PRINT_ROW_SCHEMAS.invoice;
   document.getElementById('addPrintRowBtn').textContent = schema.addLabel;
   document.getElementById('printRowsHeading').textContent = schema.heading;
-  document.getElementById('printRatesBox').style.display = (schemaKey !== 'prescription' && currentProfile.permissions.admin) ? 'block' : 'none';
+  document.getElementById('printRatesBox').style.display = (schemaKey === 'invoice' && currentProfile.permissions.admin) ? 'block' : 'none';
 
   const list = document.getElementById('printRowsList');
   if(printRows.length === 0){
@@ -2409,7 +2644,7 @@ function renderPrintRowsUI(){
 }
 
 document.getElementById('addPrintRowBtn').onclick = () => {
-  printRows.push(currentSchemaKey() === 'prescription' ? {} : { currency: printHeader.currency || 'EGP' });
+  printRows.push(currentSchemaKey() === 'invoice' ? { currency: printHeader.currency || 'EGP' } : {});
   renderPrintRowsUI();
 };
 
@@ -2447,11 +2682,56 @@ function setPsText(id, val, placeholder){
 
 function renderPreview(){
   const schemaKey = currentSchemaKey();
-  document.getElementById('invoiceSheet').style.display = schemaKey === 'prescription' ? 'none' : 'block';
+  document.getElementById('invoiceSheet').style.display = schemaKey === 'invoice' ? 'block' : 'none';
   document.getElementById('prescriptionSheet').style.display = schemaKey === 'prescription' ? 'block' : 'none';
+  document.getElementById('mrxScaleWrap').style.display = schemaKey === 'medrx' ? 'block' : 'none';
   if(schemaKey === 'prescription') renderPrescriptionPreview();
+  else if(schemaKey === 'medrx'){ renderMedrxPreview(); fitMedrxPreview(); }
   else renderInvoicePreview();
+  if(schemaKey !== 'invoice'){
+    const warn = document.getElementById('printRatesWarn');
+    if(warn) warn.textContent = '';
+  }
 }
+
+function renderMedrxPreview(){
+  const h = printHeader;
+  const vals = Object.assign({}, h, {
+    dateFmt: h.date ? fmtDateInvoice(h.date) : '',
+    timeFmt: h.time ? to12h(h.time) : ''
+  });
+  document.querySelectorAll('#medrxSheet [data-mrx]').forEach(el => {
+    el.textContent = vals[el.dataset.mrx] != null ? vals[el.dataset.mrx] : '';
+  });
+  document.querySelectorAll('#medrxSheet [data-cb]').forEach(el => {
+    const i = el.dataset.cb.indexOf('=');
+    el.classList.toggle('on', h[el.dataset.cb.slice(0, i)] === el.dataset.cb.slice(i + 1));
+  });
+  document.querySelectorAll('#medrxSheet [data-inv]').forEach(el => {
+    el.classList.toggle('on', !!(h.investigations && h.investigations[el.dataset.inv]));
+  });
+  const rowCount = Math.max(printRows.length, 6);
+  let html = '';
+  for(let i = 0; i < rowCount; i++){
+    const r = printRows[i] || {};
+    html += `<tr><td class="c-n">${i + 1}</td>` +
+      ['medicine','strength','dose','route','frequency','duration','qty'].map(k => `<td>${escapeHtml(r[k] || '')}</td>`).join('') +
+      `</tr>`;
+  }
+  document.getElementById('mrx_rows').innerHTML = html;
+}
+
+/** The form is designed at a fixed 720px width; shrink it to fit the preview card (print uses real page width). */
+function fitMedrxPreview(){
+  const wrap = document.getElementById('mrxScaleWrap');
+  const sheet = document.getElementById('medrxSheet');
+  const card = document.getElementById('printPreviewCard');
+  if(!wrap || !sheet || !card || wrap.style.display === 'none') return;
+  const k = Math.min(1, (card.clientWidth - 28) / 720);
+  sheet.style.transform = `scale(${k})`;
+  wrap.style.height = Math.ceil(sheet.offsetHeight * k) + 'px';
+}
+window.addEventListener('resize', fitMedrxPreview);
 
 function renderInvoicePreview(){
   const h = printHeader;
