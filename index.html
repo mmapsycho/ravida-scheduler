@@ -380,6 +380,14 @@
   .gen-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:8px;}
   .gen-grid label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.02em;}
   .gen-grid input{padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;width:100%;box-sizing:border-box;}
+  .ps-grid{max-width:700px;}
+  .ps-grid .ps-wide{grid-column:1/-1;}
+  .ps-grid select{padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;width:100%;box-sizing:border-box;background:white;}
+  .ps-lbl{font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.02em;margin:14px 0 4px;}
+  .ps-preview{display:flex;flex-wrap:wrap;gap:7px;min-height:34px;}
+  .ps-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 6px 6px 12px;border:1.5px solid var(--line);border-radius:20px;background:var(--mint-50);font-size:12.5px;font-weight:600;color:var(--teal-900);}
+  .ps-chip button{border:none;background:#fff;border-radius:50%;width:20px;height:20px;line-height:18px;font-size:11px;color:#B94A34;cursor:pointer;padding:0;}
+  .ps-chip .n{color:var(--ink-soft);font-weight:500;}
   .gen-days{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0 10px;}
   .gen-days label{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink);}
   #schedScaleWrap{width:100%;overflow:hidden;}
@@ -728,6 +736,42 @@
       </div>
     </div>
 
+    <!-- ===== PATIENT SCHEDULE TAB (series of appointments) ===== -->
+    <div id="tab-patsched" class="tabpanel" style="display:none;">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Patient schedule</h2>
+          <span class="hint">Book a whole series of sessions at once — they appear in the Calendar tab</span>
+        </div>
+        <div class="gen-grid ps-grid">
+          <label class="ps-wide">Patient name<input id="psPatient" placeholder="Patient full name"></label>
+          <label>Phone (optional)<input id="psPhone" placeholder="+20 …"></label>
+          <label>Doctor<select id="psDoctor"></select></label>
+          <label class="ps-wide">Treatment / note (optional)<input id="psNote" placeholder="e.g. Lymphatic drainage"></label>
+          <label>Start date<input type="date" id="psStart"></label>
+          <label>Time<input type="time" id="psTime" value="19:00"></label>
+          <label>Number of sessions<input type="number" id="psCount" min="1" max="60" value="6"></label>
+        </div>
+        <div class="ps-lbl">Days of the week</div>
+        <div class="gen-days" id="psDays">
+          <label><input type="checkbox" value="6" checked> Sat</label>
+          <label><input type="checkbox" value="0"> Sun</label>
+          <label><input type="checkbox" value="1"> Mon</label>
+          <label><input type="checkbox" value="2"> Tue</label>
+          <label><input type="checkbox" value="3" checked> Wed</label>
+          <label><input type="checkbox" value="4"> Thu</label>
+          <label><input type="checkbox" value="5"> Fri</label>
+        </div>
+        <div class="ps-lbl">Sessions that will be booked <span style="text-transform:none;letter-spacing:0;font-weight:500;">(tap ✕ to skip a date — the next one takes its place)</span></div>
+        <div id="psPreview" class="ps-preview"></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;">
+          <button class="btn btn-coral" id="psSaveBtn">Save sessions</button>
+          <button class="btn btn-ghost" id="psGoCalBtn" style="display:none;">Open in Calendar →</button>
+        </div>
+        <div class="msg" id="psMsg"></div>
+      </div>
+    </div>
+
     <!-- ===== PRINT TAB ===== -->
     <div id="tab-print" class="tabpanel" style="display:none;">
       <div class="panel">
@@ -986,8 +1030,8 @@
                   <div class="sch-band">
                     <div class="sch-band-main">
                       <div class="sch-surg" id="sch_surg" style="display:none;">
-                        <div><span class="k">SURGERY:</span> <b id="sch_surg_en"></b></div>
-                        <div class="ar" dir="rtl"><span class="k">العملية:</span> <b id="sch_surg_ar"></b></div>
+                        <div><span class="k" id="sch_kind_en">SURGERY:</span> <b id="sch_surg_en"></b></div>
+                        <div class="ar" dir="rtl"><span class="k" id="sch_kind_ar">العملية:</span> <b id="sch_surg_ar"></b></div>
                       </div>
                       <div class="sch-t-en" id="sch_t_en"></div>
                       <div class="sch-t-ar ar" id="sch_t_ar" dir="rtl" style="text-align:left;"></div>
@@ -1335,6 +1379,7 @@ auth.onAuthStateChanged(async (user) => {
 function buildTabs(){
   const p = currentProfile.permissions;
   const tabs = [{ id:'calendar', label:'Calendar' }];
+  if(p.admin || p.receptionist) tabs.push({ id:'patsched', label:'Patient schedule' });
   if(p.schedule) tabs.push({ id:'myschedule', label:'My schedule' });
   if(p.checkin || p.adminItems || p.supervision) tabs.push({ id:'checklist', label:'Checklist' });
   if(p.admin) tabs.push({ id:'staff', label:'Staff' }, { id:'templates', label:'Shift templates' });
@@ -1366,6 +1411,7 @@ function switchTab(id){
   if(id === 'counts'){ countsMonth = todayStr().slice(0, 7); loadShiftCounts(); }
   if(id === 'checklist'){ renderClinicSubtabs(); loadChecklistTab(); }
   if(id === 'print'){ loadPrintTypes(); loadPrintRates(); }
+  if(id === 'patsched') initPatSched();
 }
 
 function cleanupListeners(){
@@ -1959,6 +2005,7 @@ function loadStaffList(){
       return { id:d.id, ...data, permissions: getPerms(data) };
     });
     if(currentTab === 'staff') renderStaffList();
+    if(currentTab === 'patsched') fillPatSchedDoctors();
   });
 }
 
@@ -2521,8 +2568,9 @@ PRINT_HEADER_FIELDS.sched = [
   {key:'addressEn', label:'Address (English)', type:'text'},
   {key:'addressAr', label:'العنوان — Address (Arabic)', type:'text', rtl:true},
   {type:'heading', label:'Treatment'},
-  {key:'surgeryEn', label:'Surgery (English) — optional', type:'text'},
-  {key:'surgeryAr', label:'العملية — Surgery (Arabic)', type:'text', rtl:true},
+  {key:'procKind', label:'Type', type:'select', options:['Surgery','Post Operative','Rehabilitation','Recovery'], wide:true},
+  {key:'surgeryEn', label:'Procedure / condition (English) — optional', type:'text'},
+  {key:'surgeryAr', label:'الإجراء — Procedure (Arabic)', type:'text', rtl:true},
   {key:'treatmentEn', label:'Treatment (English)', type:'text', wide:true},
   {key:'treatmentAr', label:'العلاج — Treatment (Arabic)', type:'text', rtl:true, wide:true},
   {key:'descEn', label:'Short description (English)', type:'text', wide:true},
@@ -2605,6 +2653,7 @@ function resetPrintHeaderDefaults(schemaKey){
     printHeader.investigations = {};
   } else if(schemaKey === 'sched'){
     printHeader.noteEn = 'Please arrive 10 minutes early. To reschedule, contact us at least 24 hours in advance.';
+    printHeader.procKind = 'Surgery';
   }
   printRows = [];
 }
@@ -3066,6 +3115,9 @@ function renderSchedPreview(){
   set('sch_rem_ar', paid.length ? (remaining === 0 ? 'اكتملت كل الجلسات' : 'باقي ' + arSessions(remaining, false)) : '');
 
   document.getElementById('sch_surg').style.display = (h.surgeryEn || h.surgeryAr) ? 'flex' : 'none';
+  const KINDS = { 'Surgery':['SURGERY','العملية'], 'Post Operative':['POST OPERATIVE','ما بعد العملية'], 'Rehabilitation':['REHABILITATION','التأهيل'], 'Recovery':['RECOVERY','التعافي'] };
+  const kind = KINDS[h.procKind] || KINDS['Surgery'];
+  set('sch_kind_en', kind[0] + ':'); set('sch_kind_ar', kind[1] + ':');
   set('sch_surg_en', (h.surgeryEn || '').toUpperCase()); set('sch_surg_ar', h.surgeryAr || '');
   set('sch_t_en', h.treatmentEn || ''); set('sch_t_ar', h.treatmentAr || '');
   set('sch_d_en', h.descEn || ''); set('sch_d_ar', h.descAr || '');
@@ -3111,6 +3163,110 @@ document.getElementById('genSchedBtn').onclick = () => {
 
 document.getElementById('doPrintBtn').onclick = () => {
   window.print();
+};
+
+
+/* =========================================================================
+   PATIENT SCHEDULE TAB — creates a series of appointments in the Calendar
+   ========================================================================= */
+let psExcluded = new Set();
+let psDates = [];
+let psLastFirstDate = null;
+
+function fillPatSchedDoctors(){
+  const sel = document.getElementById('psDoctor');
+  const prev = sel ? sel.value : '';
+  fillDoctorOptions('psDoctor', null, { includeAny: true }).then(() => {
+    if(prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  });
+}
+
+function initPatSched(){
+  const start = document.getElementById('psStart');
+  if(!start.value) start.value = todayStr();
+  fillPatSchedDoctors();
+  renderPsPreview();
+}
+
+function computePsDates(){
+  const start = document.getElementById('psStart').value;
+  const count = Math.min(60, Math.max(0, Number(document.getElementById('psCount').value) || 0));
+  const days = [...document.querySelectorAll('#psDays input:checked')].map(i => Number(i.value));
+  const out = [];
+  if(!start || !days.length || !count) return out;
+  const d = new Date(start + 'T00:00:00');
+  for(let guard = 0; out.length < count && guard < 1500; guard++){
+    const iso = d.toLocaleDateString('en-CA');
+    if(days.includes(d.getDay()) && !psExcluded.has(iso)) out.push(iso);
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+function renderPsPreview(){
+  psDates = computePsDates();
+  const el = document.getElementById('psPreview');
+  if(!psDates.length){
+    el.innerHTML = '<span style="color:var(--ink-soft);font-size:13px;">Choose a start date, at least one weekday and the number of sessions.</span>';
+    return;
+  }
+  el.innerHTML = psDates.map((iso, i) => {
+    const d = new Date(iso + 'T00:00:00');
+    return `<span class="ps-chip"><span class="n">${i + 1}.</span> ${escapeHtml(d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' }))}<button type="button" data-skip="${iso}" title="Skip this date">✕</button></span>`;
+  }).join('');
+  el.querySelectorAll('[data-skip]').forEach(b => {
+    b.onclick = () => { psExcluded.add(b.dataset.skip); renderPsPreview(); };
+  });
+}
+
+['psStart','psCount'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => { if(id === 'psStart') psExcluded = new Set(); renderPsPreview(); });
+});
+document.getElementById('psDays').addEventListener('change', () => { psExcluded = new Set(); renderPsPreview(); });
+
+document.getElementById('psSaveBtn').onclick = async () => {
+  const msg = document.getElementById('psMsg');
+  const btn = document.getElementById('psSaveBtn');
+  const patientName = document.getElementById('psPatient').value.trim();
+  const phone = document.getElementById('psPhone').value.trim();
+  const note = document.getElementById('psNote').value.trim();
+  const time = document.getElementById('psTime').value;
+  const docSel = document.getElementById('psDoctor');
+  const isAny = docSel.value === '__any__';
+  const doctorId = isAny ? '' : docSel.value;
+  const doctorName = docSel.selectedOptions[0] ? docSel.selectedOptions[0].dataset.name : '';
+  if(!patientName){ msg.textContent = 'Enter the patient name.'; msg.className = 'msg err'; return; }
+  if(!time){ msg.textContent = 'Choose a time.'; msg.className = 'msg err'; return; }
+  if(!docSel.value){ msg.textContent = 'Choose a doctor (or “Any available doctor”).'; msg.className = 'msg err'; return; }
+  if(!psDates.length){ msg.textContent = 'Pick a start date, the weekdays and how many sessions.'; msg.className = 'msg err'; return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const scheduleId = 'ps_' + Date.now().toString(36);
+    const total = psDates.length;
+    const batch = db.batch();
+    psDates.forEach((date, i) => {
+      const notes = [note, phone, `Session ${i + 1} of ${total}`].filter(Boolean).join(' · ');
+      batch.set(db.collection('appointments').doc(), {
+        date, patientName, time, notes, doctorId, doctorName,
+        scheduleId, sessionNo: i + 1, sessionTotal: total,
+        createdBy: currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+    await batch.commit();
+    psLastFirstDate = psDates[0];
+    msg.textContent = `Saved ${total} session${total === 1 ? '' : 's'} for ${patientName} — ${total === 1 ? 'it is' : 'they are'} now in the Calendar tab.`;
+    msg.className = 'msg ok';
+    document.getElementById('psGoCalBtn').style.display = 'inline-flex';
+  }catch(err){
+    msg.textContent = 'Could not save: ' + err.message;
+    msg.className = 'msg err';
+  }finally{
+    btn.disabled = false; btn.textContent = 'Save sessions';
+  }
+};
+document.getElementById('psGoCalBtn').onclick = () => {
+  if(psLastFirstDate){ selectedDate = psLastFirstDate; syncCalDateInput(); }
+  switchTab('calendar');
 };
 
 /* ---------------- MODAL HELPERS ---------------- */
