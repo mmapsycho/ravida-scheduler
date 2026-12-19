@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RaVida Schedule/Checkins</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Lora:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --teal-900:#0D3B41;
@@ -373,7 +373,73 @@
   .mrx-sign-name{font-size:11px;color:#1f1d1a;margin-top:2px;min-height:14px;}
   .mrx-stamp{width:150px;height:84px;border:1.5px dashed #c9bd98;border-radius:8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;}
   .mrx-stamp span{font-size:9.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#b8aa7c;}
-  .ps-doc, .ps-doc *, .mrx, .mrx *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+
+  /* ---------- Patient Schedule (Scheduled Activities) design ---------- */
+  .print-row-fields .row-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0;margin:0;}
+  .print-row-fields .row-check input{width:auto;padding:0;}
+  .gen-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:8px;}
+  .gen-grid label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.02em;}
+  .gen-grid input{padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;width:100%;box-sizing:border-box;}
+  .gen-days{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0 10px;}
+  .gen-days label{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink);}
+  #schedScaleWrap{width:100%;overflow:hidden;}
+  .sch{--navy:#14233c;--gold:#a98a4a;--gold2:#c9a866;--cream:#faf6ec;--hair:#e6e0d2;--mut:#777;--lbl:#8a8a8a;width:720px;background:#fff;color:var(--navy);font-family:'Inter',sans-serif;font-size:12px;transform-origin:top left;box-sizing:border-box;}
+  .sch *{box-sizing:border-box;}
+  .sch .ar{font-family:'Noto Sans Arabic','Inter',sans-serif;}
+  .sch-inner{padding:20px 26px 18px;}
+  .sch-top{text-align:center;}
+  .sch-logo{height:70px;width:auto;display:block;margin:0 auto;}
+  .sch-clinic{font-size:10px;letter-spacing:0.32em;color:var(--gold);margin-top:6px;}
+  .sch-title{font-family:'Lora',serif;font-weight:600;font-size:30px;letter-spacing:0.16em;color:var(--navy);margin-top:10px;}
+  .sch-sub{font-size:12px;color:#6b6b6b;margin-top:7px;min-height:15px;}
+  .sch-sub.ar{margin-top:3px;}
+  .sch-rule{width:110px;height:1.5px;background:var(--gold2);margin:9px auto 0;}
+  .sch-patient{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-top:12px;padding:10px 0 8px;text-align:center;}
+  .sch-lbl{font-size:8.5px;letter-spacing:0.17em;color:var(--lbl);text-transform:uppercase;}
+  .sch-name{font-family:'Lora',serif;font-weight:600;font-size:23px;color:var(--navy);margin:3px 0 8px;min-height:30px;}
+  .sch-name .ar{font-family:'Noto Sans Arabic',sans-serif;font-weight:700;font-size:19px;color:var(--gold);margin-left:6px;}
+  .sch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;}
+  .sch-cell{text-align:center;padding:2px 4px;}
+  .sch-v{font-weight:700;font-size:12.5px;color:var(--navy);margin-top:3px;min-height:15px;word-break:break-word;}
+  .sch-v2{font-size:11.5px;color:#666;min-height:15px;}
+  .sch-band{background:var(--cream);border-left:4px solid var(--gold2);margin-top:12px;padding:11px 16px;display:flex;justify-content:space-between;gap:16px;}
+  .sch-band-main{flex:1;min-width:0;}
+  .sch-surg{display:flex;justify-content:space-between;gap:14px;font-size:11.5px;color:var(--navy);margin-bottom:6px;}
+  .sch-surg .k{letter-spacing:0.08em;color:var(--gold);}
+  .sch-surg b{font-weight:700;}
+  .sch-t-en{font-family:'Lora',serif;font-weight:600;font-size:18px;color:var(--navy);line-height:1.2;min-height:20px;}
+  .sch-t-ar{font-weight:700;font-size:13.5px;color:var(--navy);min-height:18px;}
+  .sch-d{font-size:11px;color:#6b6b6b;margin-top:2px;}
+  .sch-done{text-align:right;flex-shrink:0;}
+  .sch-done .k{font-size:9px;letter-spacing:0.16em;color:var(--lbl);}
+  .sch-done .n{font-family:'Lora',serif;font-weight:600;font-size:26px;color:var(--gold2);line-height:1.1;}
+  .sch-done .a{font-size:10px;color:var(--lbl);}
+  .sch-rows{position:relative;margin-top:6px;}
+  .sch-rows::before{content:'';position:absolute;left:11px;top:22px;bottom:22px;width:1.5px;background:var(--gold2);opacity:0.7;}
+  .sch-row{position:relative;display:flex;align-items:center;padding:6px 0 6px 38px;border-bottom:1px solid var(--hair);min-height:46px;}
+  .sch-dot{position:absolute;left:4px;top:50%;margin-top:-8px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--gold2);background:#fff;}
+  .sch-dot.on{background:var(--gold2);}
+  .sch-row .c{min-width:0;line-height:1.3;}
+  .sch-row .c b,.sch-row .c span.t{display:block;}
+  .sch-row .c i{display:block;font-style:normal;font-size:10.5px;color:#777;font-family:'Noto Sans Arabic','Inter',sans-serif;text-align:left;}
+  .c-day{flex:0 0 22%;}
+  .c-day b{font-size:11px;letter-spacing:0.12em;font-weight:700;text-transform:uppercase;color:var(--navy);}
+  .c-date{flex:0 0 21%;}
+  .c-date b{font-family:'Lora',serif;font-weight:600;font-size:14px;color:var(--navy);}
+  .c-sess{flex:0 0 26%;}
+  .c-sess b{font-size:12px;font-weight:700;color:var(--navy);}
+  .c-sess.free b{color:var(--gold);}
+  .c-time{flex:0 0 13%;}
+  .c-time span.t{font-size:11.5px;color:#444;}
+  .c-stat{flex:1;text-align:right;}
+  .sch-chip{display:inline-block;min-width:96px;padding:4px 10px;border-radius:12px;text-align:center;font-size:10.5px;line-height:1.3;border:1.3px solid var(--navy);color:var(--navy);background:#fff;}
+  .sch-chip i{font-family:'Noto Sans Arabic',sans-serif;font-style:normal;font-size:10px;display:block;}
+  .sch-chip.done{background:var(--gold2);border-color:var(--gold2);color:#fff;}
+  .sch-row .c .sch-chip i{color:inherit;text-align:center;font-size:10px;}
+  .sch-note{text-align:center;font-size:11px;color:#666;margin-top:10px;}
+  .sch-footer{border-top:1px solid var(--hair);margin-top:14px;padding-top:10px;text-align:center;font-size:10px;color:#777;line-height:1.6;}
+  .sch-footer b{letter-spacing:0.1em;color:var(--navy);font-weight:700;}
+  .ps-doc, .ps-doc *, .mrx, .mrx *, .sch, .sch *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 
   @media print{
     body *{visibility:hidden !important;}
@@ -390,6 +456,10 @@
     .print-previewcol{min-width:0 !important;}
     #mrxScaleWrap{height:auto !important;overflow:visible !important;}
     #medrxSheet{transform:none !important;width:100% !important;}
+    #schedScaleWrap{height:auto !important;overflow:visible !important;}
+    #schedSheet{transform:none !important;width:100% !important;min-height:266mm;display:flex;flex-direction:column;}
+    #schedSheet .sch-inner{flex:1;display:flex;flex-direction:column;}
+    #schedSheet .sch-footer{margin-top:auto;}
     @page{margin:10mm;}
   }
   .tag-inactive{background:#F1E4E1;color:#A65038;}
@@ -685,6 +755,27 @@
             </div>
             <div class="msg err" id="printRatesWarn"></div>
 
+            <div id="schedGenBox" class="print-rates-box" style="display:none;background:#F1F7F5;border-color:var(--teal-500);">
+              <div class="print-rates-title" style="color:var(--teal-700);"><div>Generate sessions <span>— fills the list below for you</span></div></div>
+              <div class="gen-grid">
+                <label>Start date<input type="date" id="genStart"></label>
+                <label>Time<input type="time" id="genTime" value="19:00"></label>
+                <label>Paid sessions<input type="number" id="genCount" min="1" value="6"></label>
+                <label>Free (complimentary) sessions<input type="number" id="genFree" min="0" value="0"></label>
+              </div>
+              <div class="gen-days" id="genDays">
+                <label><input type="checkbox" value="6" checked> Sat</label>
+                <label><input type="checkbox" value="0"> Sun</label>
+                <label><input type="checkbox" value="1"> Mon</label>
+                <label><input type="checkbox" value="2"> Tue</label>
+                <label><input type="checkbox" value="3" checked> Wed</label>
+                <label><input type="checkbox" value="4"> Thu</label>
+                <label><input type="checkbox" value="5"> Fri</label>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="genSchedBtn">Generate sessions</button>
+              <div class="msg" id="genMsg"></div>
+            </div>
+
             <div style="font-size:11px;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin:18px 0 8px;" id="printRowsHeading">Line items — add, remove, rearrange</div>
             <div id="printRowsList"></div>
             <button class="btn btn-ghost btn-sm" id="addPrintRowBtn" style="margin-top:10px;">+ Add row</button>
@@ -864,6 +955,52 @@
                     </div>
                     <div class="mrx-stamp"><span>Official stamp</span></div>
                   </div>
+                </div>
+              </div>
+              </div>
+
+              <!-- PATIENT SCHEDULE (SCHEDULED ACTIVITIES) DESIGN -->
+              <div id="schedScaleWrap" style="display:none;">
+              <div id="schedSheet" class="sch">
+                <div class="sch-inner">
+                  <div class="sch-top">
+                    <img class="sch-logo" src="data:image/png;base64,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" alt="RaVida">
+                    <div class="sch-clinic">RAVIDA MEDICAL &amp; HOLISTIC CLINIC</div>
+                    <div class="sch-title">SCHEDULED ACTIVITIES</div>
+                    <div class="sch-sub" id="sch_sub_en"></div>
+                    <div class="sch-sub ar" id="sch_sub_ar" dir="rtl"></div>
+                    <div class="sch-rule"></div>
+                  </div>
+                  <div class="sch-patient">
+                    <div class="sch-lbl">PATIENT · <span class="ar">اسم المريضة</span></div>
+                    <div class="sch-name"><span id="sch_name_en"></span><span class="ar" id="sch_name_ar" dir="rtl"></span></div>
+                    <div class="sch-grid">
+                      <div class="sch-cell"><div class="sch-lbl">DATE OF BIRTH · <span class="ar">تاريخ الميلاد</span></div><div class="sch-v" id="sch_dob_en"></div><div class="sch-v2 ar" id="sch_dob_ar" dir="rtl"></div></div>
+                      <div class="sch-cell"><div class="sch-lbl">NATIONALITY · <span class="ar">الجنسية</span></div><div class="sch-v" id="sch_nat_en"></div><div class="sch-v2 ar" id="sch_nat_ar" dir="rtl"></div></div>
+                      <div class="sch-cell"><div class="sch-lbl">PHONE · <span class="ar">الموبايل</span></div><div class="sch-v" id="sch_phone_en"></div><div class="sch-v2 ar" id="sch_phone_ar" dir="rtl"></div></div>
+                      <div class="sch-cell"><div class="sch-lbl">ADDRESS · <span class="ar">العنوان</span></div><div class="sch-v" id="sch_addr_en"></div><div class="sch-v2 ar" id="sch_addr_ar" dir="rtl"></div></div>
+                      <div class="sch-cell"><div class="sch-lbl">PROGRAMME · <span class="ar">البرنامج</span></div><div class="sch-v" id="sch_prog_en"></div><div class="sch-v2 ar" id="sch_prog_ar" dir="rtl"></div></div>
+                      <div class="sch-cell"><div class="sch-lbl">REMAINING · <span class="ar">الباقي</span></div><div class="sch-v" id="sch_rem_en"></div><div class="sch-v2 ar" id="sch_rem_ar" dir="rtl"></div></div>
+                    </div>
+                  </div>
+                  <div class="sch-band">
+                    <div class="sch-band-main">
+                      <div class="sch-surg" id="sch_surg" style="display:none;">
+                        <div><span class="k">SURGERY:</span> <b id="sch_surg_en"></b></div>
+                        <div class="ar" dir="rtl"><span class="k">العملية:</span> <b id="sch_surg_ar"></b></div>
+                      </div>
+                      <div class="sch-t-en" id="sch_t_en"></div>
+                      <div class="sch-t-ar ar" id="sch_t_ar" dir="rtl" style="text-align:left;"></div>
+                      <div class="sch-d" id="sch_d_en"></div>
+                      <div class="sch-d ar" id="sch_d_ar" dir="rtl" style="text-align:left;"></div>
+                      <div class="sch-d" id="sch_ther"></div>
+                    </div>
+                    <div class="sch-done"><div class="k">COMPLETED</div><div class="n" id="sch_done_n">0 / 0</div><div class="a ar">خلصت</div></div>
+                  </div>
+                  <div class="sch-rows" id="sch_rows"></div>
+                  <div class="sch-note" id="sch_note_en"></div>
+                  <div class="sch-note ar" id="sch_note_ar" dir="rtl" style="margin-top:2px;"></div>
+                  <div class="sch-footer"><b>RAVIDA MEDICAL &amp; HOLISTIC CLINIC</b> · Inside Tiba Golden Resort, Arabia, Hurghada<br>+20 121 497 9692 · info@RaVida.io</div>
                 </div>
               </div>
               </div>
@@ -2373,6 +2510,39 @@ PRINT_ROW_SCHEMAS.medrx = {
   heading: 'Medicines — add, remove, rearrange'
 };
 
+PRINT_HEADER_FIELDS.sched = [
+  {type:'heading', label:'Patient'},
+  {key:'patientEn', label:'Patient name (English)', type:'text'},
+  {key:'patientAr', label:'اسم المريضة — Patient name (Arabic)', type:'text', rtl:true},
+  {key:'dob', label:'Date of birth', type:'date'},
+  {key:'phone', label:'Phone', type:'text'},
+  {key:'nationalityEn', label:'Nationality (English)', type:'text'},
+  {key:'nationalityAr', label:'الجنسية — Nationality (Arabic)', type:'text', rtl:true},
+  {key:'addressEn', label:'Address (English)', type:'text'},
+  {key:'addressAr', label:'العنوان — Address (Arabic)', type:'text', rtl:true},
+  {type:'heading', label:'Treatment'},
+  {key:'surgeryEn', label:'Surgery (English) — optional', type:'text'},
+  {key:'surgeryAr', label:'العملية — Surgery (Arabic)', type:'text', rtl:true},
+  {key:'treatmentEn', label:'Treatment (English)', type:'text', wide:true},
+  {key:'treatmentAr', label:'العلاج — Treatment (Arabic)', type:'text', rtl:true, wide:true},
+  {key:'descEn', label:'Short description (English)', type:'text', wide:true},
+  {key:'descAr', label:'الوصف — Short description (Arabic)', type:'text', rtl:true, wide:true},
+  {key:'therapist', label:'Therapist — optional', type:'text'},
+  {type:'heading', label:'Note at the bottom'},
+  {key:'noteEn', label:'Note (English)', type:'textarea', wide:true},
+  {key:'noteAr', label:'ملاحظة — Note (Arabic, optional)', type:'textarea', rtl:true, wide:true}
+];
+PRINT_ROW_SCHEMAS.sched = {
+  fields: [
+    {key:'date', label:'Date', type:'date'},
+    {key:'time', label:'Time', type:'time'},
+    {key:'free', label:'Free (complimentary) session', type:'check'},
+    {key:'done', label:'Done', type:'check'}
+  ],
+  addLabel: '+ Add session',
+  heading: 'Sessions — add, remove, rearrange'
+};
+
 let printTypes = [];
 let currentPrintType = null;
 let unsubPrintTypes = null;
@@ -2433,6 +2603,8 @@ function resetPrintHeaderDefaults(schemaKey){
   } else if(schemaKey === 'medrx'){
     printHeader.time = new Date().toTimeString().slice(0,5);
     printHeader.investigations = {};
+  } else if(schemaKey === 'sched'){
+    printHeader.noteEn = 'Please arrive 10 minutes early. To reschedule, contact us at least 24 hours in advance.';
   }
   printRows = [];
 }
@@ -2452,6 +2624,9 @@ function loadPrintTypes(){
     printTypes = snap.docs.map(d => ({ id:d.id, ...d.data() }));
     if(!printTypes.some(t => t.schema === 'medrx')){
       printTypes.push({ id:'medrx', label:'Prescription 2', schema:'medrx', order:98 });
+    }
+    if(!printTypes.some(t => t.schema === 'sched')){
+      printTypes.push({ id:'sched', label:'Patient Schedule', schema:'sched', order:99 });
     }
     if(!currentPrintType || !printTypes.find(t => t.id === currentPrintType)){
       currentPrintType = printTypes[0] ? printTypes[0].id : null;
@@ -2532,7 +2707,7 @@ function renderPrintHeaderFields(){
         f.options.map(o => `<option value="${escapeHtml(o)}" ${o === val ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('') +
         `</select>`;
     } else if(f.type === 'textarea'){
-      inputHtml = `<textarea data-key="${f.key}" rows="3">${escapeHtml(val)}</textarea>`;
+      inputHtml = `<textarea data-key="${f.key}" rows="3" ${f.rtl ? 'dir="rtl"' : ''}>${escapeHtml(val)}</textarea>`;
     } else if(f.type === 'checks'){
       const sel = (printHeader[f.key] && typeof printHeader[f.key] === 'object') ? printHeader[f.key] : {};
       inputHtml = `<div class="pf-checks">${f.options.map(o => `<label><input type="checkbox" data-checkgroup="${f.key}" data-opt="${escapeHtml(o)}" ${sel[o] ? 'checked' : ''}> ${escapeHtml(o)}</label>`).join('')}</div>`;
@@ -2541,7 +2716,7 @@ function renderPrintHeaderFields(){
     } else if(f.type === 'invoiceNo'){
       inputHtml = `<div class="pf-with-btn"><input data-key="${f.key}" type="text" value="${escapeHtml(val)}" placeholder="e.g. INV-202609-0007"><button type="button" class="btn btn-ghost btn-sm" id="autoInvoiceNoBtn">Auto #</button></div>`;
     } else {
-      inputHtml = `<input data-key="${f.key}" type="${f.type === 'number' ? 'number' : (f.type === 'date' ? 'date' : (f.type === 'time' ? 'time' : 'text'))}" value="${escapeHtml(val)}">`;
+      inputHtml = `<input data-key="${f.key}" type="${f.type === 'number' ? 'number' : (f.type === 'date' ? 'date' : (f.type === 'time' ? 'time' : 'text'))}" ${f.rtl ? 'dir="rtl"' : ''} value="${escapeHtml(val)}">`;
     }
     return `<div class="pf-field ${f.wide ? 'pf-wide' : ''}"><label>${escapeHtml(f.label)}</label>${inputHtml}</div>`;
   }).join('');
@@ -2597,6 +2772,8 @@ function renderPrintRowsUI(){
   document.getElementById('addPrintRowBtn').textContent = schema.addLabel;
   document.getElementById('printRowsHeading').textContent = schema.heading;
   document.getElementById('printRatesBox').style.display = (schemaKey === 'invoice' && currentProfile.permissions.admin) ? 'block' : 'none';
+  document.getElementById('schedGenBox').style.display = schemaKey === 'sched' ? 'block' : 'none';
+  if(schemaKey === 'sched' && !document.getElementById('genStart').value) document.getElementById('genStart').value = todayStr();
 
   const list = document.getElementById('printRowsList');
   if(printRows.length === 0){
@@ -2610,9 +2787,12 @@ function renderPrintRowsUI(){
               const cur = row[f.key] || printHeader.currency || 'EGP';
               return `<div><label>${escapeHtml(f.label)}</label><select data-field="${f.key}">${f.options.map(o => `<option value="${o}" ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
             }
+            if(f.type === 'check'){
+              return `<label class="row-check"><input type="checkbox" data-field="${f.key}" ${row[f.key] ? 'checked' : ''}> ${escapeHtml(f.label)}</label>`;
+            }
             return `<div>
               <label>${escapeHtml(f.label)}</label>
-              <input data-field="${f.key}" type="${f.type === 'number' ? 'number' : 'text'}" value="${escapeHtml(row[f.key] || '')}">
+              <input data-field="${f.key}" type="${f.type === 'number' ? 'number' : (f.type === 'date' ? 'date' : (f.type === 'time' ? 'time' : 'text'))}" value="${escapeHtml(row[f.key] || '')}">
             </div>`;
           }).join('')}
         </div>
@@ -2627,7 +2807,7 @@ function renderPrintRowsUI(){
     list.querySelectorAll('.print-row-card').forEach(rowEl => {
       const idx = Number(rowEl.dataset.idx);
       rowEl.querySelectorAll('input, select').forEach(inp => {
-        const handler = () => { printRows[idx][inp.dataset.field] = inp.value; renderPreview(); };
+        const handler = () => { printRows[idx][inp.dataset.field] = (inp.type === 'checkbox') ? inp.checked : inp.value; renderPreview(); };
         inp.addEventListener('input', handler);
         inp.addEventListener('change', handler);
       });
@@ -2644,7 +2824,10 @@ function renderPrintRowsUI(){
 }
 
 document.getElementById('addPrintRowBtn').onclick = () => {
-  printRows.push(currentSchemaKey() === 'invoice' ? { currency: printHeader.currency || 'EGP' } : {});
+  const k = currentSchemaKey();
+  if(k === 'invoice') printRows.push({ currency: printHeader.currency || 'EGP' });
+  else if(k === 'sched') printRows.push({ time: (printRows[printRows.length - 1] || {}).time || '19:00' });
+  else printRows.push({});
   renderPrintRowsUI();
 };
 
@@ -2682,11 +2865,13 @@ function setPsText(id, val, placeholder){
 
 function renderPreview(){
   const schemaKey = currentSchemaKey();
-  document.getElementById('invoiceSheet').style.display = schemaKey === 'invoice' ? 'block' : 'none';
+  document.getElementById('invoiceSheet').style.display = (schemaKey === 'invoice') ? 'block' : 'none';
   document.getElementById('prescriptionSheet').style.display = schemaKey === 'prescription' ? 'block' : 'none';
   document.getElementById('mrxScaleWrap').style.display = schemaKey === 'medrx' ? 'block' : 'none';
+  document.getElementById('schedScaleWrap').style.display = schemaKey === 'sched' ? 'block' : 'none';
   if(schemaKey === 'prescription') renderPrescriptionPreview();
   else if(schemaKey === 'medrx'){ renderMedrxPreview(); fitMedrxPreview(); }
+  else if(schemaKey === 'sched'){ renderSchedPreview(); fitMedrxPreview(); }
   else renderInvoicePreview();
   if(schemaKey !== 'invoice'){
     const warn = document.getElementById('printRatesWarn');
@@ -2723,13 +2908,14 @@ function renderMedrxPreview(){
 
 /** The form is designed at a fixed 720px width; shrink it to fit the preview card (print uses real page width). */
 function fitMedrxPreview(){
-  const wrap = document.getElementById('mrxScaleWrap');
-  const sheet = document.getElementById('medrxSheet');
   const card = document.getElementById('printPreviewCard');
-  if(!wrap || !sheet || !card || wrap.style.display === 'none') return;
-  const k = Math.min(1, (card.clientWidth - 28) / 720);
-  sheet.style.transform = `scale(${k})`;
-  wrap.style.height = Math.ceil(sheet.offsetHeight * k) + 'px';
+  [['mrxScaleWrap','medrxSheet'], ['schedScaleWrap','schedSheet']].forEach(([wid, sid]) => {
+    const wrap = document.getElementById(wid), sheet = document.getElementById(sid);
+    if(!wrap || !sheet || !card || wrap.style.display === 'none') return;
+    const k = Math.min(1, (card.clientWidth - 28) / 720);
+    sheet.style.transform = `scale(${k})`;
+    wrap.style.height = Math.ceil(sheet.offsetHeight * k) + 'px';
+  });
 }
 window.addEventListener('resize', fitMedrxPreview);
 
@@ -2819,6 +3005,109 @@ function renderPrescriptionPreview(){
   }
   document.getElementById('ps_rx_rows').innerHTML = rowsHtml;
 }
+
+/* ---------------- Patient Schedule helpers ---------------- */
+const AR_LOCALE = 'ar-EG-u-nu-latn';
+function schDate(iso){ return new Date(iso + 'T00:00:00'); }
+function schEnLong(iso, pad){ return schDate(iso).toLocaleDateString('en-GB', { day: pad ? '2-digit' : 'numeric', month:'long', year:'numeric' }); }
+function schEnShort(iso){ return schDate(iso).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }); }
+function schArDate(iso){ return schDate(iso).toLocaleDateString(AR_LOCALE, { day:'numeric', month:'long', year:'numeric' }); }
+function schEnDay(iso){ return schDate(iso).toLocaleDateString('en-GB', { weekday:'long' }); }
+function schArDay(iso){ return schDate(iso).toLocaleDateString(AR_LOCALE, { weekday:'long' }); }
+function arTime(t){
+  if(!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${hh}${m ? ':' + String(m).padStart(2,'0') : ''} ${h >= 12 ? 'مساءً' : 'صباحًا'}`;
+}
+function arSessions(n, free){
+  const w = free ? ['جلسة مجانية','جلستان مجانيتان','جلسات مجانية','جلسة مجانية'] : ['جلسة واحدة','جلستان','جلسات','جلسة'];
+  if(n === 1) return w[0];
+  if(n === 2) return w[1];
+  return `${n} ${n >= 3 && n <= 10 ? w[2] : w[3]}`;
+}
+function joinEn(list){ return list.length <= 1 ? (list[0] || '') : list.slice(0, -1).join(', ') + ' & ' + list[list.length - 1]; }
+
+function renderSchedPreview(){
+  const h = printHeader;
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v == null ? '' : v; };
+  const rows = printRows.filter(r => r.date).slice().sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  const paid = rows.filter(r => !r.free), free = rows.filter(r => r.free);
+  const doneCount = rows.filter(r => r.done).length;
+  const remaining = paid.filter(r => !r.done).length;
+
+  // period line (built from the sessions themselves)
+  const basis = paid.length ? paid : rows;
+  let subEn = '', subAr = '';
+  if(rows.length){
+    const first = rows[0].date, last = rows[rows.length - 1].date;
+    const dayIdx = [];
+    basis.forEach(r => { const d = schDate(r.date).getDay(); if(!dayIdx.includes(d)) dayIdx.push(d); });
+    const sample = basis.map(r => r.date).filter((v, i, a) => a.indexOf(v) === i);
+    const dEn = dayIdx.map(d => schEnDay(sample.find(x => schDate(x).getDay() === d)));
+    const dAr = dayIdx.map(d => schArDay(sample.find(x => schDate(x).getDay() === d)).replace(/^ال/, ''));
+    const times = basis.map(r => r.time).filter(Boolean);
+    const sameTime = times.length && times.every(t => t === times[0]) ? times[0] : '';
+    subEn = `${schEnLong(first)} — ${schEnLong(last)}` + (dEn.length ? ` · Every ${joinEn(dEn)}` : '') + (sameTime ? ` · ${to12h(sameTime)}` : '');
+    subAr = `من ${schArDate(first)} لحد ${schArDate(last)}` + (dAr.length ? ` · كل ${dAr.join(' و')}` : '') + (sameTime ? ` · الساعة ${arTime(sameTime)}` : '');
+  }
+  set('sch_sub_en', subEn); set('sch_sub_ar', subAr);
+
+  set('sch_name_en', h.patientEn || ''); set('sch_name_ar', h.patientAr || '');
+  set('sch_dob_en', h.dob ? schEnLong(h.dob, true) : ''); set('sch_dob_ar', h.dob ? schArDate(h.dob) : '');
+  set('sch_nat_en', h.nationalityEn || ''); set('sch_nat_ar', h.nationalityAr || '');
+  set('sch_phone_en', h.phone || ''); set('sch_phone_ar', '');
+  set('sch_addr_en', h.addressEn || ''); set('sch_addr_ar', h.addressAr || '');
+
+  const progEn = rows.length ? `${paid.length} session${paid.length === 1 ? '' : 's'}` + (free.length ? ` + ${free.length} complimentary` : '') : '';
+  const progAr = rows.length ? arSessions(paid.length, false) + (free.length ? ` + ${arSessions(free.length, true)}` : '') : '';
+  set('sch_prog_en', progEn); set('sch_prog_ar', progAr);
+  set('sch_rem_en', paid.length ? `${remaining} of ${paid.length} sessions` : '');
+  set('sch_rem_ar', paid.length ? (remaining === 0 ? 'اكتملت كل الجلسات' : 'باقي ' + arSessions(remaining, false)) : '');
+
+  document.getElementById('sch_surg').style.display = (h.surgeryEn || h.surgeryAr) ? 'flex' : 'none';
+  set('sch_surg_en', (h.surgeryEn || '').toUpperCase()); set('sch_surg_ar', h.surgeryAr || '');
+  set('sch_t_en', h.treatmentEn || ''); set('sch_t_ar', h.treatmentAr || '');
+  set('sch_d_en', h.descEn || ''); set('sch_d_ar', h.descAr || '');
+  set('sch_ther', h.therapist ? 'Therapist: ' + h.therapist : '');
+  set('sch_done_n', `${doneCount} / ${rows.length}`);
+  set('sch_note_en', h.noteEn || ''); set('sch_note_ar', h.noteAr || '');
+
+  let n = 0;
+  document.getElementById('sch_rows').innerHTML = rows.length ? rows.map(r => {
+    if(!r.free) n++;
+    const sessEn = r.free ? 'Complimentary session' : `Session ${n} of ${paid.length}`;
+    const sessAr = r.free ? 'الجلسة المجانية' : `الجلسة ${n} من ${paid.length}`;
+    return `<div class="sch-row">
+      <span class="sch-dot ${r.done ? 'on' : ''}"></span>
+      <div class="c c-day"><b>${escapeHtml(schEnDay(r.date))}</b><i dir="rtl">${escapeHtml(schArDay(r.date))}</i></div>
+      <div class="c c-date"><b>${escapeHtml(schEnShort(r.date))}</b><i dir="rtl">${escapeHtml(schArDate(r.date))}</i></div>
+      <div class="c c-sess ${r.free ? 'free' : ''}"><b>${sessEn}</b><i dir="rtl">${sessAr}</i></div>
+      <div class="c c-time">${r.time ? `<span class="t">${escapeHtml(to12h(r.time))}</span><i dir="rtl">${escapeHtml(arTime(r.time))}</i>` : '<span class="t">—</span>'}</div>
+      <div class="c c-stat">${r.done ? '<span class="sch-chip done">✓ Completed<i>تمت</i></span>' : '<span class="sch-chip">Scheduled<i>محجوزة</i></span>'}</div>
+    </div>`;
+  }).join('') : '<div class="sch-row" style="color:#b5b5b0;min-height:60px;justify-content:center;padding-left:0;">Use “Generate sessions” or “+ Add session” on the left</div>';
+}
+
+document.getElementById('genSchedBtn').onclick = () => {
+  const msg = document.getElementById('genMsg');
+  const start = document.getElementById('genStart').value;
+  const time = document.getElementById('genTime').value;
+  const count = Math.max(0, Number(document.getElementById('genCount').value) || 0);
+  const freeN = Math.max(0, Number(document.getElementById('genFree').value) || 0);
+  const days = [...document.querySelectorAll('#genDays input:checked')].map(i => Number(i.value));
+  if(!start || !days.length || count + freeN === 0){ msg.textContent = 'Pick a start date, at least one weekday and how many sessions.'; msg.className = 'msg err'; return; }
+  if(printRows.length && !confirm('Replace the sessions already in the list?')) return;
+  const total = count + freeN, out = [];
+  const d = new Date(start + 'T00:00:00');
+  for(let guard = 0; out.length < total && guard < 800; guard++){
+    if(days.includes(d.getDay())) out.push({ date: d.toLocaleDateString('en-CA'), time, free: out.length < freeN, done: false });
+    d.setDate(d.getDate() + 1);
+  }
+  printRows = out;
+  msg.textContent = `Created ${out.length} sessions — tick “Done” as they happen.`; msg.className = 'msg ok';
+  renderPrintRowsUI();
+};
 
 document.getElementById('doPrintBtn').onclick = () => {
   window.print();
