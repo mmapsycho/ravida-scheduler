@@ -732,6 +732,17 @@
   #schedGenBox input:not([type=checkbox]):not([type=radio]):focus{background:#fff;border-color:#195b5a;}
   #schedGenBox .msg.ok{color:#1f7a4a;}
   #schedGenBox .msg.err{color:#b3361c;}
+
+  /* ---- greeting + close-after-click ---- */
+  .lu-greet{grid-area:who;justify-self:start;align-self:center;padding:10px 0 0 28px;pointer-events:none;
+    font-family:'Manrope',sans-serif;font-size:19px;font-weight:500;color:var(--lu-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;}
+  .lu-greet b{color:var(--lu-text);font-weight:800;text-transform:uppercase;letter-spacing:.02em;}
+  nav.tabs.lu-closed,nav.tabs.lu-closed:hover,nav.tabs.lu-closed:focus-within{width:60px;box-shadow:none;}
+  @media (max-width:900px){
+    #app[style*="display: block"]{grid-template-areas:"brand" "greet" "who" "side" "urgent" "main";}
+    .lu-greet{grid-area:greet;padding:2px 16px 0;font-size:16px;max-width:none;}
+    nav.tabs.lu-closed,nav.tabs.lu-closed:hover,nav.tabs.lu-closed:focus-within{width:auto;}
+  }
 </style>
 </head>
 <body>
@@ -3462,6 +3473,31 @@ function closeModal(id){ document.getElementById(id).classList.remove('show'); }
 document.querySelectorAll('.modal-backdrop').forEach(bd => {
   bd.addEventListener('click', (e) => { if(e.target === bd) bd.classList.remove('show'); });
 });
+</script>
+<script>
+/* UI niceties only: greeting + rail closes after a click */
+(function(){
+  var hdr=document.querySelector('header.topbar'), nm=document.getElementById('whoName'), nav=document.getElementById('tabsNav');
+  if(hdr && nm){
+    var g=document.createElement('div'); g.className='lu-greet'; hdr.appendChild(g);
+    var paint=function(){
+      var h=new Date().getHours(), w=h<12?'Good morning':(h<18?'Good afternoon':'Good evening');
+      var first=(nm.textContent||'').trim().split(/\s+/)[0];
+      g.textContent=w; if(first){ g.textContent=w+', '; var b=document.createElement('b'); b.textContent=first; g.appendChild(b); }
+    };
+    paint(); new MutationObserver(paint).observe(nm,{childList:true,characterData:true,subtree:true});
+    setInterval(paint,600000);
+  }
+  if(nav){
+    nav.addEventListener('click',function(e){
+      if(!e.target.closest('button')) return;
+      nav.classList.add('lu-closed');
+      if(document.activeElement && nav.contains(document.activeElement)) document.activeElement.blur();
+    });
+    nav.addEventListener('mouseleave',function(){ nav.classList.remove('lu-closed'); });
+    document.addEventListener('pointerdown',function(e){ if(!nav.contains(e.target)) nav.classList.remove('lu-closed'); });
+  }
+})();
 </script>
 </body>
 </html>
