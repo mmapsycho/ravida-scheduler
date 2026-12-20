@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#195b5a">
 <title>RaVida Schedule/Checkins</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Lora:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -544,6 +545,145 @@
     .schedule-item .dlabel{width:auto;}
     .item-row{flex-wrap:wrap;}
     .perm-grid{grid-template-columns:1fr;}
+  }
+
+  /* =====================================================================
+     LUDORA-STYLE THEME  (appearance only - delete this whole block to revert)
+     ===================================================================== */
+  :root{
+    --lu-page:#c6efe8; --lu-frame:#195b5a; --lu-side:#143c3c; --lu-card:#226964; --lu-card2:#2c736c;
+    --lu-mint:#6fe3c4; --lu-cream:#f3e3bd; --lu-dark:#06302b;
+    --lu-text:#eaf8f4; --lu-soft:#9ec9c1; --lu-line:rgba(255,255,255,.11); --lu-inset:rgba(0,0,0,.2);
+    --ink:var(--lu-text); --ink-soft:var(--lu-soft); --line:var(--lu-line); --mint-50:var(--lu-inset);
+    --teal-900:var(--lu-text); --teal-700:var(--lu-mint); --teal-500:var(--lu-mint);
+    --shadow:0 10px 30px rgba(0,0,0,.16); --r:22px;
+  }
+  /* dark form controls only inside the app screens - never on the page root, so printing stays white */
+  #app,#loginScreen,.modal-backdrop{color-scheme:dark;}
+  /* printable documents keep their original light colours */
+  .ps-doc,.mrx,.sch,.print-preview-card{
+    --teal-900:#0D3B41; --teal-700:#114B5F; --teal-500:#1C7A8C; --ink:#1B2B2B; --ink-soft:#5B6C68;
+    --line:#D6E0DC; --mint-50:#F4F7F5;
+  }
+  .ps-doc,.mrx,.sch,.print-preview-card{color-scheme:light;}
+  .ps-doc img,.mrx img,.sch img{filter:none;opacity:1;mix-blend-mode:normal;background:none;}
+  body{background:var(--lu-page);color:var(--lu-text);}
+  *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;}
+  .print-preview-card{border-radius:16px;}
+
+  /* ---- inputs ---- */
+  input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{
+    background:var(--lu-inset);color:var(--lu-text);border:1.5px solid var(--lu-line);border-radius:12px;
+  }
+  input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{
+    outline:none;border-color:var(--lu-mint);background:rgba(0,0,0,.3);
+  }
+  input::placeholder,textarea::placeholder{color:rgba(158,201,193,.6);}
+  select option{background:var(--lu-side);color:var(--lu-text);}
+  input[type=checkbox],input[type=radio]{accent-color:var(--lu-mint);}
+
+  /* ---- buttons ---- */
+  .btn{border-radius:999px;}
+  .btn-sm{border-radius:999px;}
+  .btn-primary{background:var(--lu-mint);color:var(--lu-dark);}
+  .btn-primary:hover{background:#8df0d5;}
+  .btn-coral{background:var(--lu-cream);color:#4a3a10;}
+  .btn-coral:hover{background:#fff1d2;}
+  .btn-ghost{color:var(--lu-text);border-color:var(--lu-line);}
+  .btn-ghost:hover{border-color:var(--lu-mint);background:rgba(255,255,255,.07);}
+  .btn-danger{color:#ffa591;border-color:rgba(255,165,145,.35);}
+  .btn-danger:hover{background:rgba(255,165,145,.12);}
+  .eye-toggle{color:var(--lu-soft);}
+
+  /* ---- login ---- */
+  #loginScreen{background:var(--lu-page);}
+  .login-card{background:var(--lu-frame);color:var(--lu-text);border-radius:28px;border:1px solid var(--lu-line);box-shadow:0 24px 70px rgba(15,50,49,.28);}
+  .brand-mark{background:linear-gradient(135deg,#8df0d5,#3fbf9f);color:var(--lu-dark);border-radius:14px;}
+  #loginError,.msg.err{color:#ffa591;}
+  .msg.ok,.save-badge{color:#7be0a8;}
+
+  /* ---- app shell: rounded frame + left rail ---- */
+  #app{color:var(--lu-text);}
+  #app[style*="display: block"]{
+    display:grid !important;
+    grid-template-columns:230px minmax(0,1fr);
+    grid-template-rows:auto auto 1fr;
+    grid-template-areas:"brand who" "side urgent" "side main";
+    max-width:1500px;margin:16px auto;min-height:calc(100vh - 32px);
+    background:var(--lu-frame);border-radius:30px;overflow:hidden;
+    box-shadow:0 24px 70px rgba(15,50,49,.28);
+  }
+  header.topbar{display:contents;}
+  .brand{grid-area:brand;padding:22px 20px 12px 26px;}
+  .brand .brand-mark{width:38px;height:38px;font-size:16px;}
+  .brand-text{font-size:15px;line-height:1.2;}
+  .who{grid-area:who;justify-content:flex-end;flex-wrap:wrap;padding:22px 28px 12px;}
+  .who .name{color:var(--lu-text);}
+  .role-badge{background:rgba(111,227,196,.16);color:var(--lu-mint);}
+  nav.tabs{
+    grid-area:side;flex-direction:column;gap:6px;padding:14px 10px;margin:0 0 16px 14px;
+    background:var(--lu-side);border-radius:24px;overflow-y:auto;overflow-x:hidden;align-self:stretch;
+  }
+  nav.tabs button{
+    width:100%;text-align:left;white-space:normal;border:none;border-radius:14px;padding:12px 16px;
+    color:var(--lu-soft);font-size:13.5px;transition:background .15s,color .15s;
+  }
+  nav.tabs button:hover{background:rgba(255,255,255,.07);color:var(--lu-text);}
+  nav.tabs button.active{background:rgba(111,227,196,.18);color:var(--lu-mint);}
+  #urgentBar{grid-area:urgent;background:rgba(233,114,76,.14);border-bottom:none;margin:0 28px;border-radius:16px;}
+  main{grid-area:main;max-width:none;margin:0;padding:8px 28px 36px;min-width:0;}
+  .tabpanel{animation:luFade .25s ease;}
+  @keyframes luFade{from{opacity:0}to{opacity:1}}
+
+  /* ---- cards, rows, chips ---- */
+  .panel{background:var(--lu-card);border:1px solid var(--lu-line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px;}
+  .panel-head{border-left:none;padding-left:0;}
+  .panel-head h2{font-size:17px;color:var(--lu-text);}
+  .shift-row,.appt-row,.item-row,.schedule-item,.print-row-card,.feed-item,.ps-chip,.wchip{
+    background:var(--lu-inset);border:1px solid var(--lu-line);border-radius:16px;
+  }
+  .feed-item{border-left:4px solid var(--ok);}
+  .feed-item.missing{border-left-color:var(--coral);}
+  .schedule-item.today,.wchip.today{border-color:var(--lu-cream);}
+  .wchip.selected{background:var(--lu-mint);border-color:var(--lu-mint);}
+  .wchip.selected .d,.wchip.selected .n{color:var(--lu-dark);}
+  .empty-state{border-color:var(--lu-line);border-radius:16px;}
+  .ps-chip button{background:rgba(255,255,255,.12);color:#ffa591;}
+  .print-rates-box{background:rgba(217,164,65,.1);border-color:rgba(217,164,65,.55);}
+  .print-rates-title{color:#e8c27a;}
+  .missing-badge{background:rgba(233,114,76,.22);color:#ffb4a0;}
+  .cbtn{background:var(--lu-inset);color:var(--lu-text);border-color:var(--lu-line);border-radius:12px;}
+
+  /* ---- pill tab groups ---- */
+  nav.subtabs button,.notif-tab{background:var(--lu-inset);color:var(--lu-text);border:1.5px solid var(--lu-line);border-radius:999px;}
+  nav.subtabs button.active,.notif-tab.active,.shift-length-btn.active{background:var(--lu-mint);color:var(--lu-dark);border-color:var(--lu-mint);}
+  .notif-tab.missing-tab.active{color:#fff;}
+
+  /* ---- modal ---- */
+  .modal-backdrop{background:rgba(6,30,29,.6);backdrop-filter:blur(4px);}
+  .modal{background:var(--lu-frame);color:var(--lu-text);border:1px solid var(--lu-line);border-radius:26px;}
+
+  /* ---- phones / narrow screens ---- */
+  @media (max-width:900px){
+    #app[style*="display: block"]{
+      grid-template-columns:minmax(0,1fr);grid-template-rows:auto;
+      grid-template-areas:"brand" "who" "side" "urgent" "main";
+      margin:0;min-height:100vh;border-radius:0;
+    }
+    .brand{padding:16px 16px 4px;}
+    .who{justify-content:flex-start;padding:4px 16px 10px;}
+    nav.tabs{flex-direction:row;overflow-x:auto;overflow-y:hidden;margin:0 12px 10px;padding:8px;border-radius:20px;}
+    nav.tabs button{width:auto;white-space:nowrap;text-align:center;border-radius:999px;padding:10px 16px;}
+    #urgentBar{margin:0 12px;}
+    main{padding:6px 12px 44px;}
+    .panel{padding:16px;border-radius:20px;}
+  }
+
+  /* ---- keep printing exactly as before ---- */
+  @media print{
+    html,body{background:#fff !important;color-scheme:light;}
+    #app,#app *{color-scheme:light;}
+    #app[style*="display: block"]{display:block !important;margin:0 !important;border-radius:0 !important;box-shadow:none !important;background:#fff !important;min-height:0 !important;}
   }
 </style>
 </head>
