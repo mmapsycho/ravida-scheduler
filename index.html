@@ -385,6 +385,28 @@
   .gen-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:8px;}
   .gen-grid label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.02em;}
   .gen-grid input{padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;width:100%;box-sizing:border-box;}
+  .pt{width:100%;border-collapse:collapse;border-spacing:0;}
+  .pt td{padding:0;}
+  .pt-sp{height:0;}
+  .ps-savedbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+  .ps-savedbar input[type=text], .ps-savedbar #psSearch{flex:1;min-width:180px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;}
+  .ps-savedbar label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-soft);}
+  .ps-series{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:rgba(0,0,0,0.10);overflow:hidden;}
+  .ps-series-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;background:rgba(0,0,0,0.12);cursor:pointer;}
+  .ps-series-head .t1{font-weight:700;color:var(--teal-900);font-size:14.5px;}
+  .ps-series-head .t2{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  .ps-series-head .arrow{color:var(--ink-soft);font-size:13px;}
+  .ps-ses{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid var(--line);}
+  .ps-ses .no{width:30px;font-weight:700;color:var(--teal-700);flex-shrink:0;}
+  .ps-ses .when{flex:1;min-width:190px;font-weight:600;font-size:13.5px;}
+  .ps-ses .acts{display:flex;gap:6px;flex-wrap:wrap;}
+  .ps-ses.past{opacity:0.72;}
+  .ps-ses.today{background:rgba(243,227,189,0.16);}
+  .ps-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:20px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;background:rgba(111,227,196,0.20);color:var(--teal-700);}
+  .ps-tag.past{background:rgba(128,128,128,0.22);color:var(--ink-soft);}
+  .ps-tag.today{background:rgba(243,227,189,0.28);color:var(--amber);}
+  .ps-moved{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;color:var(--amber);}
+  .ps-ses input[type=date], .ps-ses input[type=time]{padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;}
   .ps-grid{max-width:700px;}
   .ps-grid .ps-wide{grid-column:1/-1;}
   .ps-grid select{padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;width:100%;box-sizing:border-box;background:white;}
@@ -428,7 +450,10 @@
   .sch-done .n{font-family:'Lora',serif;font-weight:600;font-size:26px;color:var(--gold2);line-height:1.1;}
   .sch-done .a{font-size:10px;color:var(--lbl);}
   .sch-rows{position:relative;margin-top:6px;}
-  .sch-rows::before{content:'';position:absolute;left:11px;top:22px;bottom:22px;width:1.5px;background:var(--gold2);opacity:0.7;}
+  .sch-row::before{content:'';position:absolute;left:11px;top:0;bottom:-1px;width:1.5px;background:var(--gold2);opacity:0.7;}
+  .sch-row:first-child::before{top:50%;}
+  .sch-row:last-child::before{bottom:50%;}
+  .sch-dot{z-index:1;}
   .sch-row{position:relative;display:flex;align-items:center;padding:6px 0 6px 38px;border-bottom:1px solid var(--hair);min-height:46px;}
   .sch-dot{position:absolute;left:4px;top:50%;margin-top:-8px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--gold2);background:#fff;}
   .sch-dot.on{background:var(--gold2);}
@@ -473,7 +498,14 @@
     #schedSheet{transform:none !important;width:100% !important;min-height:266mm;display:flex;flex-direction:column;}
     #schedSheet .sch-inner{flex:1;display:flex;flex-direction:column;}
     #schedSheet .sch-footer{margin-top:auto;}
-    @page{margin:10mm;}
+    @page{margin:0;}
+    .pt-sp{height:10mm !important;}
+    .pt-body{padding:0 10mm !important;}
+    .pt thead{display:table-header-group;}
+    .pt tfoot{display:table-footer-group;}
+    .sch-row, .mrx-table tr, .mrx-two, .sch-band{break-inside:avoid;page-break-inside:avoid;}
+    #schedScaleWrap.pfit-on, #mrxScaleWrap.pfit-on{height:var(--pfith) !important;overflow:hidden !important;}
+    #schedScaleWrap.pfit-on #schedSheet, #mrxScaleWrap.pfit-on #medrxSheet{transform:scale(var(--pfit)) !important;transform-origin:top left !important;margin-left:calc(50% * (1 - var(--pfit))) !important;min-height:0 !important;}
   }
   .tag-inactive{background:#F1E4E1;color:#A65038;}
   .perm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px;}
@@ -1033,6 +1065,19 @@
         </div>
         <div class="msg" id="psMsg"></div>
       </div>
+
+      <div class="panel" id="psSavedPanel">
+        <div class="panel-head">
+          <h2>Saved schedules</h2>
+          <span class="hint">Last 90 days and upcoming — move a missed session, edit or remove sessions</span>
+        </div>
+        <div class="ps-savedbar">
+          <input id="psSearch" placeholder="Search patient…">
+          <label><input type="checkbox" id="psShowFinished"> Show finished schedules</label>
+        </div>
+        <div class="msg" id="psSavedMsg"></div>
+        <div id="psSavedList"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+      </div>
     </div>
 
     <!-- ===== PRINT TAB ===== -->
@@ -1087,6 +1132,15 @@
             <div id="printRowsList"></div>
             <button class="btn btn-ghost btn-sm" id="addPrintRowBtn" style="margin-top:10px;">+ Add row</button>
 
+            <div id="printPageModeRow" style="display:none;margin-top:22px;">
+              <label style="display:block;font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.02em;margin-bottom:5px;">Page layout when printing</label>
+              <select id="printPageMode" style="width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:6px;font-size:13.5px;background:white;">
+                <option value="fit">Fit on one page (text shrinks if needed)</option>
+                <option value="more">Allow more pages (normal text size)</option>
+              </select>
+              <div class="msg" id="printFitInfo" style="margin-top:6px;"></div>
+            </div>
+
             <div style="display:flex;justify-content:flex-end;margin-top:24px;">
               <button class="btn btn-coral" id="doPrintBtn" style="padding:14px 34px;font-size:16px;border-radius:10px;">🖨️ Print</button>
             </div>
@@ -1094,6 +1148,7 @@
 
           <div class="print-previewcol">
             <div id="printPreviewCard" class="print-preview-card">
+<table class="pt"><thead><tr><td><div class="pt-sp"></div></td></tr></thead><tbody><tr><td class="pt-body">
 
               <!-- INVOICE DESIGN -->
               <div id="invoiceSheet" class="ps-doc">
@@ -1311,7 +1366,7 @@
                 </div>
               </div>
               </div>
-
+</td></tr></tbody><tfoot><tr><td><div class="pt-sp"></div></td></tr></tfoot></table>
             </div>
           </div>
         </div>
@@ -1678,7 +1733,8 @@ function switchTab(id){
 }
 
 function cleanupListeners(){
-  [unsubDoctors, unsubAppts, unsubTemplates, unsubStaff, unsubMySchedule, unsubRangeShifts, unsubRangeAppts, unsubCounts, unsubItems, unsubChecklistDay, unsubFeed, unsubUrgent, unsubPrintTypes, unsubPrintRates].forEach(u => { if(u) u(); });
+  [unsubDoctors, unsubAppts, unsubTemplates, unsubStaff, unsubMySchedule, unsubRangeShifts, unsubRangeAppts, unsubCounts, unsubItems, unsubChecklistDay, unsubFeed, unsubUrgent, unsubPrintTypes, unsubPrintRates, unsubPsSaved].forEach(u => { if(u) u(); });
+  unsubPsSaved = null;
 }
 
 /* ---------------- URGENT MISSING BUBBLES ---------------- */
@@ -3189,6 +3245,7 @@ function renderPreview(){
     const warn = document.getElementById('printRatesWarn');
     if(warn) warn.textContent = '';
   }
+  updateFitInfo();
 }
 
 function renderMedrxPreview(){
@@ -3449,6 +3506,7 @@ function initPatSched(){
   if(!start.value) start.value = todayStr();
   fillPatSchedDoctors();
   renderPsPreview();
+  startPsSaved();
 }
 
 function computePsDates(){
@@ -3531,6 +3589,244 @@ document.getElementById('psGoCalBtn').onclick = () => {
   if(psLastFirstDate){ selectedDate = psLastFirstDate; syncCalDateInput(); }
   switchTab('calendar');
 };
+
+
+/* ---------------- Fit-to-one-page / allow more pages ---------------- */
+let printPageMode = 'fit';
+const FIT_MAP = { medrx: ['mrxScaleWrap','medrxSheet'], sched: ['schedScaleWrap','schedSheet'] };
+const FIT_AVAILABLE_PX = 1030;   // usable height of one A4 page (277mm ≈ 1047px) minus a small safety gap
+const FIT_MIN_SCALE = 0.5;
+
+function computeFit(){
+  const pair = FIT_MAP[currentSchemaKey()];
+  if(!pair) return null;
+  const sheet = document.getElementById(pair[1]);
+  if(!sheet || document.getElementById(pair[0]).style.display === 'none') return null;
+  const h = sheet.offsetHeight;              // natural height at the 720px design width
+  if(!h) return null;
+  const raw = FIT_AVAILABLE_PX / h;
+  return { wrapId: pair[0], h, scale: Math.max(FIT_MIN_SCALE, Math.min(1, raw)), tooLong: raw < FIT_MIN_SCALE, pages: Math.ceil(h / FIT_AVAILABLE_PX) };
+}
+
+function updateFitInfo(){
+  const row = document.getElementById('printPageModeRow');
+  const info = document.getElementById('printFitInfo');
+  const fit = computeFit();
+  row.style.display = fit ? 'block' : 'none';
+  if(!fit) return;
+  document.getElementById('printPageMode').value = printPageMode;
+  if(printPageMode === 'more'){
+    info.textContent = fit.pages > 1 ? `Will print on about ${fit.pages} pages at normal size.` : 'Fits on one page at normal size.';
+    info.className = 'msg';
+  } else if(fit.scale >= 1){
+    info.textContent = 'Fits on one page at normal size.'; info.className = 'msg ok';
+  } else if(fit.tooLong){
+    info.textContent = 'Too long for one page even when shrunk — choose “Allow more pages”.'; info.className = 'msg err';
+  } else {
+    info.textContent = `Text will be shrunk to ${Math.round(fit.scale * 100)}% so everything fits on one page.`; info.className = 'msg ok';
+  }
+}
+
+function clearPrintFit(){
+  Object.values(FIT_MAP).forEach(([wid]) => {
+    const w = document.getElementById(wid);
+    w.classList.remove('pfit-on'); w.style.removeProperty('--pfit'); w.style.removeProperty('--pfith');
+  });
+}
+function applyPrintFit(){
+  clearPrintFit();
+  if(printPageMode !== 'fit') return;
+  const fit = computeFit();
+  if(!fit || fit.scale >= 1) return;
+  const w = document.getElementById(fit.wrapId);
+  w.style.setProperty('--pfit', fit.scale);
+  w.style.setProperty('--pfith', Math.ceil(fit.h * fit.scale) + 'px');
+  w.classList.add('pfit-on');
+}
+window.addEventListener('beforeprint', applyPrintFit);
+window.addEventListener('afterprint', clearPrintFit);
+document.getElementById('printPageMode').onchange = (e) => { printPageMode = e.target.value; updateFitInfo(); };
+
+
+/* =========================================================================
+   SAVED SCHEDULES — move a missed session to the next free slot, edit, delete
+   ========================================================================= */
+let unsubPsSaved = null;
+let psAllAppts = [];
+const psOpen = new Set();
+let psEditingId = null;
+
+function startPsSaved(){
+  if(unsubPsSaved) return;
+  const since = todayStr(-90);
+  unsubPsSaved = db.collection('appointments').where('date', '>=', since).onSnapshot(snap => {
+    psAllAppts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderPsSaved();
+  }, err => {
+    unsubPsSaved = null;
+    document.getElementById('psSavedList').innerHTML = permissionErrorHtml(err);
+  });
+}
+
+const psSortKey = a => (a.date || '') + (a.time || '');
+function psFmt(iso){ return new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' }); }
+
+function groupPsSeries(){
+  const map = {};
+  psAllAppts.filter(a => a.scheduleId).forEach(a => { (map[a.scheduleId] = map[a.scheduleId] || []).push(a); });
+  const today = todayStr();
+  return Object.entries(map).map(([id, list]) => {
+    list.sort((a, b) => psSortKey(a).localeCompare(psSortKey(b)));
+    const upcoming = list.filter(x => x.date >= today);
+    return { id, sessions: list, patientName: list[0].patientName || '', doctorName: list[0].doctorName || '', upcoming, finished: upcoming.length === 0 };
+  });
+}
+
+function renderPsSaved(){
+  const el = document.getElementById('psSavedList');
+  if(!el) return;
+  const q = (document.getElementById('psSearch').value || '').trim().toLowerCase();
+  const showFinished = document.getElementById('psShowFinished').checked;
+  const today = todayStr();
+  let series = groupPsSeries().filter(s => !q || s.patientName.toLowerCase().includes(q));
+  if(!showFinished) series = series.filter(s => !s.finished);
+  series.sort((a, b) => (a.finished - b.finished) || ((a.upcoming[0] ? a.upcoming[0].date : '9') .localeCompare(b.upcoming[0] ? b.upcoming[0].date : '9')));
+  if(!series.length){
+    el.innerHTML = '<div class="empty-state">No saved schedules' + (q ? ' match that name' : ' yet') + '. Create one above and it will show up here.</div>';
+    return;
+  }
+  el.innerHTML = series.map(s => {
+    const open = psOpen.has(s.id);
+    const nextTxt = s.upcoming[0] ? `Next: ${psFmt(s.upcoming[0].date)} · ${to12h(s.upcoming[0].time)}` : 'All sessions are in the past';
+    const head = `<div class="ps-series-head" data-act="toggle" data-sid="${s.id}">
+        <div><div class="t1">${escapeHtml(s.patientName)}</div>
+        <div class="t2">${s.doctorName ? escapeHtml(s.doctorName) + ' · ' : ''}${s.sessions.length} sessions · ${s.upcoming.length} upcoming · ${escapeHtml(nextTxt)}</div></div>
+        <span class="arrow">${open ? '▾' : '▸'}</span></div>`;
+    const rows = !open ? '' : s.sessions.map((a, i) => {
+      const cls = a.date < today ? 'past' : (a.date === today ? 'today' : '');
+      const tag = a.date < today ? '<span class="ps-tag past">Past</span>' : (a.date === today ? '<span class="ps-tag today">Today</span>' : '<span class="ps-tag">Upcoming</span>');
+      const moved = a.movedFrom ? `<span class="ps-moved">↪ moved from ${escapeHtml(psFmt(a.movedFrom))}</span>` : '';
+      if(psEditingId === a.id){
+        return `<div class="ps-ses ${cls}"><span class="no">#${a.sessionNo || i + 1}</span>
+          <span class="when"><input type="date" id="psEditDate" value="${a.date}"> <input type="time" id="psEditTime" value="${a.time || ''}"></span>
+          <span class="acts"><button class="btn btn-primary btn-sm" data-act="saveedit" data-sid="${s.id}" data-id="${a.id}">Save</button><button class="btn btn-ghost btn-sm" data-act="canceledit">Cancel</button></span></div>`;
+      }
+      return `<div class="ps-ses ${cls}"><span class="no">#${a.sessionNo || i + 1}</span>
+        <span class="when">${escapeHtml(psFmt(a.date))} · ${escapeHtml(to12h(a.time))}${tag}${moved}</span>
+        <span class="acts">
+          <button class="btn btn-coral btn-sm" data-act="miss" data-sid="${s.id}" data-id="${a.id}" title="Patient didn't come — move this session to the next free slot">Missed → next slot</button>
+          <button class="btn btn-ghost btn-sm" data-act="edit" data-id="${a.id}">Edit</button>
+          <button class="btn btn-danger btn-sm" data-act="del" data-sid="${s.id}" data-id="${a.id}" title="Remove this session">✕</button>
+        </span></div>`;
+    }).join('');
+    return `<div class="ps-series">${head}${rows}</div>`;
+  }).join('');
+}
+
+document.getElementById('psSearch').addEventListener('input', renderPsSaved);
+document.getElementById('psShowFinished').addEventListener('change', renderPsSaved);
+
+/* The list on screen only covers the last 90 days, so every change first re-reads the WHOLE series from the database. */
+async function loadFullPsSeries(scheduleId){
+  const snap = await db.collection('appointments').where('scheduleId', '==', scheduleId).get();
+  const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  list.sort((a, b) => psSortKey(a).localeCompare(psSortKey(b)));
+  return list;
+}
+
+function renumberNotes(notes, i, n){
+  const tail = `Session ${i} of ${n}`;
+  return /Session \d+ of \d+\s*$/.test(notes) ? notes.replace(/Session \d+ of \d+\s*$/, tail) : (notes ? notes + ' · ' + tail : tail);
+}
+
+/** Applies edits/deletes to one series and renumbers every remaining session ("Session i of N") in a single batch. */
+async function commitPsSeries(series, changes, deleteIds){
+  const work = series.filter(s => !deleteIds.includes(s.id)).map(s => Object.assign({}, s, changes[s.id] || {}));
+  work.sort((a, b) => psSortKey(a).localeCompare(psSortKey(b)));
+  const n = work.length;
+  const batch = db.batch();
+  deleteIds.forEach(id => batch.delete(db.collection('appointments').doc(id)));
+  work.forEach((s, i) => {
+    const orig = series.find(x => x.id === s.id);
+    const upd = Object.assign({}, changes[s.id] || {});
+    if(orig.sessionNo !== i + 1) upd.sessionNo = i + 1;
+    if(orig.sessionTotal !== n) upd.sessionTotal = n;
+    const nn = renumberNotes(orig.notes || '', i + 1, n);
+    if(nn !== (orig.notes || '')) upd.notes = nn;
+    if(Object.keys(upd).length) batch.update(db.collection('appointments').doc(s.id), upd);
+  });
+  await batch.commit();
+}
+
+/** Next date after the series' last session that (1) is one of the weekdays this patient comes,
+    (2) isn't already used by the series, (3) isn't today-or-earlier-than-today, (4) isn't a day the doctor marked
+    unavailable, and (5) doesn't clash with another appointment of the same doctor at the same time. */
+async function findNextPsSlot(series, target){
+  const used = new Set(series.filter(s => s.id !== target.id).map(s => s.date));
+  const weekdays = new Set(series.map(s => new Date(s.date + 'T00:00:00').getDay()));
+  const last = series.reduce((m, s) => s.date > m ? s.date : m, '');
+  const unavailable = new Set();
+  if(target.doctorId){
+    const snap = await db.collection('doctorShifts').where('doctorId', '==', target.doctorId).get();
+    snap.docs.forEach(x => { const r = x.data(); if(r.unavailable) unavailable.add(r.date); });
+  }
+  const today = todayStr();
+  const d = new Date(last + 'T00:00:00'); d.setDate(d.getDate() + 1);
+  for(let i = 0; i < 400; i++){
+    const iso = d.toLocaleDateString('en-CA');
+    const clash = target.doctorId && psAllAppts.some(a => a.id !== target.id && a.date === iso && a.time === target.time && a.doctorId === target.doctorId);
+    if(iso >= today && weekdays.has(d.getDay()) && !used.has(iso) && !unavailable.has(iso) && !clash) return iso;
+    d.setDate(d.getDate() + 1);
+  }
+  return null;
+}
+
+function psSavedMsg(text, kind){
+  const m = document.getElementById('psSavedMsg'); m.textContent = text || ''; m.className = 'msg ' + (kind || '');
+}
+
+document.getElementById('psSavedList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-act]');
+  if(!btn) return;
+  const act = btn.dataset.act, sid = btn.dataset.sid, id = btn.dataset.id;
+  if(act === 'toggle'){ psOpen.has(sid) ? psOpen.delete(sid) : psOpen.add(sid); renderPsSaved(); return; }
+  if(act === 'edit'){ psEditingId = id; renderPsSaved(); return; }
+  if(act === 'canceledit'){ psEditingId = null; renderPsSaved(); return; }
+  btn.disabled = true;
+  try{
+    if(act === 'saveedit'){
+      const date = document.getElementById('psEditDate').value, time = document.getElementById('psEditTime').value;
+      if(!date || !time){ psSavedMsg('Pick a date and a time.', 'err'); return; }
+      const series = await loadFullPsSeries(sid);
+      const cur = series.find(x => x.id === id);
+      if(series.some(x => x.id !== id && x.date === date && x.time === time)){ psSavedMsg('This patient already has a session at that date and time.', 'err'); return; }
+      const ch = { date, time };
+      if(cur && cur.date !== date) ch.movedFrom = cur.date;
+      await commitPsSeries(series, { [id]: ch }, []);
+      psEditingId = null; psSavedMsg('Session updated.', 'ok');
+    } else if(act === 'miss'){
+      const series = await loadFullPsSeries(sid);
+      const target = series.find(x => x.id === id);
+      if(!target) return;
+      const slot = await findNextPsSlot(series, target);
+      if(!slot){ psSavedMsg('No free slot found in the next year for this pattern.', 'err'); return; }
+      if(!confirm(`${target.patientName}: move the session of ${psFmt(target.date)} to ${psFmt(slot)} at ${to12h(target.time)}?\n\nThe session numbers are updated automatically.`)) return;
+      await commitPsSeries(series, { [id]: { date: slot, movedFrom: target.date } }, []);
+      psOpen.add(sid); psSavedMsg(`Moved to ${psFmt(slot)} at ${to12h(target.time)}.`, 'ok');
+    } else if(act === 'del'){
+      const series = await loadFullPsSeries(sid);
+      const target = series.find(x => x.id === id);
+      if(!target) return;
+      if(!confirm(`Remove the session of ${psFmt(target.date)} for ${target.patientName}? The remaining sessions are renumbered.`)) return;
+      await commitPsSeries(series, {}, [id]);
+      psSavedMsg('Session removed.', 'ok');
+    }
+  }catch(err){
+    psSavedMsg('Could not update: ' + err.message, 'err');
+  }finally{
+    btn.disabled = false;
+  }
+});
 
 /* ---------------- MODAL HELPERS ---------------- */
 function openModal(id){ document.getElementById(id).classList.add('show'); }
